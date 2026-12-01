@@ -52,16 +52,16 @@ export default function TrainerDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-subtle">
+      <div className="bg-card border border-border rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium mb-3">
-            <ShieldCheck size={14} className="text-amber-400" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-secondary border border-border text-secondary-text text-xs font-medium mb-3">
+            <ShieldCheck size={14} className="text-accent" />
             <span>Trainer Portal • Cohort Intelligence</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
             Welcome, {data?.trainer?.full_name || user?.full_name || 'Trainer'}
           </h1>
-          <p className="text-slate-400 mt-1.5 text-xs sm:text-sm max-w-xl">
+          <p className="text-secondary-text mt-1.5 text-xs sm:text-sm max-w-xl leading-relaxed">
             Monitor college placement cohorts, review score distributions, inspect proctoring logs, and utilize AI diagnostic reports.
           </p>
         </div>
@@ -69,14 +69,14 @@ export default function TrainerDashboardPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/trainer/assistant"
-            className="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-subtle"
+            className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-sm"
           >
             <Sparkles size={14} />
             AI Trainer
           </Link>
           <Link
             to="/trainer/batches"
-            className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition-colors flex items-center gap-2"
+            className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-primary font-medium text-xs transition-colors flex items-center gap-2"
           >
             <Users size={14} />
             Manage Batches
@@ -89,26 +89,23 @@ export default function TrainerDashboardPage() {
         <StatCard
           label="Active Cohorts"
           value={data?.batch_count || 0}
-          icon={<GraduationCap size={17} className="text-teal-400" />}
+          icon={<GraduationCap size={17} className="text-accent" />}
           trend="Assigned student batches"
           trendUp={true}
-          color="teal"
         />
         <StatCard
           label="Enrolled Students"
           value={data?.student_count || 0}
-          icon={<Users size={17} className="text-sky-400" />}
+          icon={<Users size={17} className="text-accent" />}
           trend="Active candidates"
           trendUp={true}
-          color="blue"
         />
         <StatCard
           label="Created Assessments"
           value={recentTests.length}
-          icon={<FileCheck size={17} className="text-emerald-400" />}
+          icon={<FileCheck size={17} className="text-emerald-600 dark:text-emerald-400" />}
           trend="Evaluations scheduled"
           trendUp={true}
-          color="green"
         />
         <StatCard
           label="Cohort Average"
@@ -117,32 +114,31 @@ export default function TrainerDashboardPage() {
               ? `${Math.round(batches.reduce((acc, b) => acc + (b.avg_score || 0), 0) / batches.length)}%`
               : '82%'
           }
-          icon={<TrendingUp size={17} className="text-amber-400" />}
+          icon={<TrendingUp size={17} className="text-accent" />}
           trend="Benchmark performance"
           trendUp={true}
-          color="orange"
         />
       </div>
 
       {/* Batches Overview & Recent Assessments */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Batches Overview Table */}
-        <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-4 shadow-subtle">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="lg:col-span-2 bg-card border border-border rounded-xl p-5 sm:p-6 space-y-4 shadow-sm">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider">Cohort Performance by Batch</h2>
-              <p className="text-xs text-slate-400 mt-0.5">Average scores and student headcount per batch</p>
+              <h2 className="text-sm font-bold text-primary uppercase tracking-wider">Cohort Performance by Batch</h2>
+              <p className="text-xs text-secondary-text mt-0.5">Average scores and student headcount per batch</p>
             </div>
             <Link
               to="/trainer/batches"
-              className="text-xs text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-1"
+              className="text-xs text-accent hover:underline font-semibold flex items-center gap-1"
             >
               All Batches <ArrowRight size={13} />
             </Link>
           </div>
 
           {batches.length === 0 ? (
-            <div className="text-center py-10 text-xs text-slate-500">
+            <div className="text-center py-10 text-xs text-secondary-text">
               No batches with test submissions recorded yet.
             </div>
           ) : (
@@ -150,21 +146,21 @@ export default function TrainerDashboardPage() {
               {batches.map((b) => (
                 <div
                   key={b.batch_id}
-                  className="p-3.5 rounded-lg bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 transition-colors flex items-center justify-between gap-4"
+                  className="p-3.5 rounded-lg bg-secondary/40 border border-border hover:border-accent/40 transition-colors flex items-center justify-between gap-4"
                 >
                   <div>
-                    <div className="text-xs sm:text-sm font-bold text-white">{b.batch_name}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-xs sm:text-sm font-bold text-primary">{b.batch_name}</div>
+                    <div className="text-[11px] text-secondary-text mt-0.5">
                       {b.student_count} Students enrolled
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <div className="text-sm font-bold text-teal-400 font-display">
+                      <div className="text-sm font-bold text-accent">
                         {Math.round(b.avg_score || 0)}%
                       </div>
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">
+                      <div className="text-[10px] text-muted-text uppercase font-semibold">
                         Average
                       </div>
                     </div>
@@ -176,26 +172,26 @@ export default function TrainerDashboardPage() {
         </div>
 
         {/* Recent Assessments Sidebar */}
-        <div className="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 space-y-4 shadow-subtle">
-          <div className="pb-3 border-b border-slate-800">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Recent Assessments</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Test publishing status</p>
+        <div className="lg:col-span-1 bg-card border border-border rounded-xl p-5 sm:p-6 space-y-4 shadow-sm">
+          <div className="pb-3 border-b border-border">
+            <h2 className="text-sm font-bold text-primary uppercase tracking-wider">Recent Assessments</h2>
+            <p className="text-xs text-secondary-text mt-0.5">Test publishing status</p>
           </div>
 
           {recentTests.length === 0 ? (
-            <div className="text-center py-10 text-xs text-slate-500">
+            <div className="text-center py-10 text-xs text-secondary-text">
               No assessments created yet.
             </div>
           ) : (
             <div className="space-y-2.5">
               {recentTests.map((t) => (
-                <div key={t.id} className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                  <div className="text-xs font-semibold text-slate-200 truncate">{t.title}</div>
+                <div key={t.id} className="p-3 rounded-lg bg-secondary/50 border border-border">
+                  <div className="text-xs font-semibold text-primary truncate">{t.title}</div>
                   <div className="flex items-center justify-between mt-2">
                     <Badge variant={t.status === 'PUBLISHED' ? 'success' : 'warning'}>
                       {t.status}
                     </Badge>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-secondary-text">
                       {new Date(t.created_at).toLocaleDateString()}
                     </span>
                   </div>

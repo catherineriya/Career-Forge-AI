@@ -1,9 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard, BookOpen, Brain, ClipboardList,
+  LayoutDashboard, BookOpen, Target, ClipboardList,
   BarChart3, Users, LogOut, Code2, Sparkles,
-  GraduationCap, ShieldCheck
+  GraduationCap, Briefcase
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,21 +13,52 @@ interface NavItem {
   label: string;
 }
 
-const STUDENT_NAV: NavItem[] = [
-  { to: '/student/dashboard', icon: <LayoutDashboard size={17} />, label: 'Dashboard' },
-  { to: '/student/coach', icon: <Sparkles size={17} />, label: 'AI Placement Coach' },
-  { to: '/student/learn', icon: <BookOpen size={17} />, label: 'Learning Hub' },
-  { to: '/student/practice', icon: <Brain size={17} />, label: 'Aptitude Practice' },
-  { to: '/student/coding', icon: <Code2 size={17} />, label: 'Coding Practice' },
-  { to: '/student/tests', icon: <ClipboardList size={17} />, label: 'Assessments' },
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const STUDENT_SECTIONS: NavSection[] = [
+  {
+    title: 'LEARNING',
+    items: [
+      { to: '/student/dashboard', icon: <LayoutDashboard size={15} />, label: 'Dashboard' },
+      { to: '/student/learn', icon: <BookOpen size={15} />, label: 'Learn' },
+      { to: '/student/practice', icon: <Target size={15} />, label: 'Practice' },
+      { to: '/student/tests', icon: <ClipboardList size={15} />, label: 'Mock Assessments' },
+    ],
+  },
+  {
+    title: 'CODING',
+    items: [
+      { to: '/student/coding', icon: <Code2 size={15} />, label: 'Coding Arena' },
+      { to: '/student/coding/submissions', icon: <ClipboardList size={15} />, label: 'My Submissions' },
+    ],
+  },
+  {
+    title: 'INTELLIGENCE',
+    items: [
+      { to: '/student/coach', icon: <Sparkles size={15} />, label: 'AI Placement Coach' },
+    ],
+  },
 ];
 
-const TRAINER_NAV: NavItem[] = [
-  { to: '/trainer/dashboard', icon: <LayoutDashboard size={17} />, label: 'Cohort Dashboard' },
-  { to: '/trainer/assistant', icon: <Sparkles size={17} />, label: 'AI Trainer' },
-  { to: '/trainer/batches', icon: <Users size={17} />, label: 'Batches' },
-  { to: '/trainer/tests', icon: <ClipboardList size={17} />, label: 'Assessments' },
-  { to: '/trainer/analytics', icon: <BarChart3 size={17} />, label: 'Analytics' },
+const TRAINER_SECTIONS: NavSection[] = [
+  {
+    title: 'MANAGEMENT',
+    items: [
+      { to: '/trainer/dashboard', icon: <LayoutDashboard size={15} />, label: 'Dashboard' },
+      { to: '/trainer/batches', icon: <Users size={15} />, label: 'Batches' },
+      { to: '/trainer/tests', icon: <ClipboardList size={15} />, label: 'Assessments' },
+    ],
+  },
+  {
+    title: 'ANALYTICS',
+    items: [
+      { to: '/trainer/analytics', icon: <BarChart3 size={15} />, label: 'Performance Analytics' },
+      { to: '/trainer/assistant', icon: <Sparkles size={15} />, label: 'AI Trainer Assistant' },
+    ],
+  },
 ];
 
 interface SidebarProps {
@@ -38,7 +69,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const isStudent = user?.role === 'STUDENT';
-  const nav = isStudent ? STUDENT_NAV : TRAINER_NAV;
+  const sections = isStudent ? STUDENT_SECTIONS : TRAINER_SECTIONS;
 
   const handleLogout = async () => {
     await logout();
@@ -46,44 +77,44 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
   };
 
   return (
-    <aside className="h-full w-64 bg-slate-950/90 border-r border-slate-800/80 flex flex-col z-40 select-none">
+    <aside className="h-full w-64 bg-card border-r border-border flex flex-col z-40 select-none transition-colors">
       {/* Brand Header */}
-      <div className="p-5 border-b border-slate-800/80">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-navy-800 border border-teal-500/40 flex items-center justify-center text-teal-400 font-bold text-sm shadow-subtle">
+      <div className="p-4 border-b border-border">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs tracking-tight shadow-sm">
             CF
           </div>
           <div className="min-w-0">
-            <div className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 font-display">
+            <div className="font-semibold text-xs tracking-tight text-foreground">
               CAREERFORGE
             </div>
-            <div className="text-[11px] text-slate-400 font-normal truncate">
-              Placement Preparation
+            <div className="text-[10px] text-foreground-secondary font-normal truncate">
+              Placement Platform
             </div>
           </div>
         </div>
       </div>
 
       {/* Role & User Badge */}
-      <div className="px-4 py-3 border-b border-slate-800/60 bg-slate-900/40">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-semibold text-slate-200 shrink-0">
+      <div className="px-3.5 py-2.5 border-b border-border bg-secondary/40">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded bg-card border border-border flex items-center justify-center text-[10px] font-semibold text-foreground shrink-0">
             {user?.full_name?.charAt(0).toUpperCase() || 'U'}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium text-slate-200 truncate leading-snug">
+            <div className="text-[11px] font-medium text-foreground truncate leading-snug">
               {user?.full_name || 'User'}
             </div>
-            <div className="text-[10px] text-slate-400 flex items-center gap-1">
+            <div className="text-[9px] text-foreground-secondary flex items-center gap-1">
               {isStudent ? (
                 <>
-                  <GraduationCap size={11} className="text-teal-400" />
-                  <span>Student Workspace</span>
+                  <GraduationCap size={10} className="text-primary" />
+                  <span>Candidate</span>
                 </>
               ) : (
                 <>
-                  <ShieldCheck size={11} className="text-amber-400" />
-                  <span>Trainer Portal</span>
+                  <Briefcase size={10} className="text-primary" />
+                  <span>Trainer</span>
                 </>
               )}
             </div>
@@ -91,40 +122,42 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
         </div>
       </div>
 
-      {/* Nav Section */}
-      <div className="px-4 pt-3 pb-1">
-        <span className="text-[10px] font-semibold tracking-wider uppercase text-slate-500">
-          Navigation
-        </span>
-      </div>
-      <nav className="flex-1 px-3 py-1 space-y-1 overflow-y-auto">
-        {nav.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            onClick={onCloseMobile}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
-                isActive
-                  ? 'bg-navy-800 text-white border border-slate-700/80 shadow-subtle font-semibold'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/70'
-              )
-            }
-          >
-            <span className="shrink-0">{item.icon}</span>
-            <span className="truncate">{item.label}</span>
-          </NavLink>
+      {/* Navigation Sections */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        {sections.map((sec) => (
+          <div key={sec.title} className="space-y-1">
+            <div className="px-2 text-[9px] font-semibold tracking-wider text-muted-foreground uppercase">
+              {sec.title}
+            </div>
+            <nav className="space-y-0.5">
+              {sec.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={onCloseMobile}
+                  className={({ isActive }) =>
+                    cn(
+                      'nav-item',
+                      isActive && 'active'
+                    )
+                  }
+                >
+                  <span className="shrink-0">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+          </div>
         ))}
-      </nav>
+      </div>
 
-      {/* Footer / Logout */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950/60">
+      {/* Footer / Sign Out */}
+      <div className="p-3 border-t border-border">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-red-300 hover:bg-red-950/20 transition-colors"
+          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11px] font-medium text-foreground-secondary hover:text-destructive hover:bg-destructive-soft transition-colors"
         >
-          <LogOut size={16} />
+          <LogOut size={13} />
           <span>Sign Out</span>
         </button>
       </div>

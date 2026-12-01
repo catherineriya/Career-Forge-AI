@@ -49,6 +49,7 @@ class Topic(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
+    section: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
     description: Mapped[Optional[str]] = mapped_column(Text)
     order_index: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
@@ -58,6 +59,7 @@ class Topic(Base):
     lessons: Mapped[List["Lesson"]] = relationship(back_populates="topic", cascade="all, delete-orphan")
     questions: Mapped[List["Question"]] = relationship(back_populates="topic")
     student_progress: Mapped[List["TopicProgress"]] = relationship(back_populates="topic")
+    passages: Mapped[List["Passage"]] = relationship(back_populates="topic")
 
 
 class Lesson(Base):
@@ -90,6 +92,20 @@ class LessonCompletion(Base):
     lesson: Mapped["Lesson"] = relationship(back_populates="completions")
 
 
+class Passage(Base):
+    __tablename__ = "passages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    topic_id: Mapped[Optional[int]] = mapped_column(ForeignKey("topics.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+
+    # Relationships
+    topic: Mapped[Optional["Topic"]] = relationship(back_populates="passages")
+    questions: Mapped[List["Question"]] = relationship(back_populates="passage")
+
+
 class QuestionType(str, enum.Enum):
     MCQ = "MCQ"
     TRUE_FALSE = "TRUE_FALSE"
@@ -100,6 +116,7 @@ class Question(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="SET NULL"), nullable=True)
+    passage_id: Mapped[Optional[int]] = mapped_column(ForeignKey("passages.id", ondelete="SET NULL"), nullable=True, index=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     question_type: Mapped[QuestionType] = mapped_column(SAEnum(QuestionType), default=QuestionType.MCQ)
     difficulty: Mapped[DifficultyLevel] = mapped_column(SAEnum(DifficultyLevel), default=DifficultyLevel.MEDIUM)
@@ -112,6 +129,7 @@ class Question(Base):
 
     # Relationships
     topic: Mapped[Optional["Topic"]] = relationship(back_populates="questions")
+    passage: Mapped[Optional["Passage"]] = relationship(back_populates="questions")
     options: Mapped[List["QuestionOption"]] = relationship(
         back_populates="question", cascade="all, delete-orphan", order_by="QuestionOption.order_index"
     )

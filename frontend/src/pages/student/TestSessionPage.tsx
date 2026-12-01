@@ -225,7 +225,7 @@ export default function TestSessionPage() {
     submitAll(true);
   };
 
-  const submitAll = async (isAuto = false) => {
+  const submitAll = async (_isAuto = false) => {
     if (!session || submitting) return;
     setSubmitting(true);
     setShowSubmitModal(false);
@@ -265,7 +265,7 @@ export default function TestSessionPage() {
   const flaggedCount = Object.values(answers).filter((a) => a.isFlagged).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col antialiased">
+    <div className="min-h-screen bg-background text-primary flex flex-col antialiased">
       {exitBlocked && (
         <FullscreenBlocker
           onReenter={enterFullscreen}
@@ -274,16 +274,16 @@ export default function TestSessionPage() {
       )}
 
       {/* Top Test Header Bar */}
-      <header className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between shadow-subtle">
+      <header className="sticky top-0 z-40 bg-card border-b border-border px-6 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="font-bold text-sm text-white font-display">
+          <div className="font-bold text-sm text-primary">
             CareerForge Examination Platform
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-accent-soft text-accent border border-accent/30">
             PROCTORED
           </span>
           {warningCount > 0 && (
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold">
               <ShieldAlert size={13} />
               <span>{warningCount} Warnings</span>
             </div>
@@ -294,18 +294,18 @@ export default function TestSessionPage() {
         <div
           className={`px-3.5 py-1 rounded-md border flex items-center gap-2 font-mono font-bold text-sm tracking-wider ${
             isTimeCritical
-              ? 'bg-red-500/15 border-red-500/40 text-red-400 animate-pulse'
-              : 'bg-slate-950 border-slate-800 text-slate-200'
+              ? 'bg-red-500/15 border-red-500/40 text-red-600 dark:text-red-400 animate-pulse'
+              : 'bg-secondary border-border text-primary'
           }`}
         >
-          <Clock size={15} className={isTimeCritical ? 'text-red-400' : 'text-teal-400'} />
+          <Clock size={15} className={isTimeCritical ? 'text-red-500' : 'text-accent'} />
           <span>{timeFormatted}</span>
         </div>
 
         {/* Submit Action */}
         <button
           onClick={() => setShowSubmitModal(true)}
-          className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle"
+          className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
         >
           <Send size={13} />
           Submit Test
@@ -315,11 +315,11 @@ export default function TestSessionPage() {
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Question Pane */}
-        <div className="lg:col-span-8 flex flex-col justify-between bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 min-h-[560px] shadow-subtle">
+        <div className="lg:col-span-8 flex flex-col justify-between bg-card border border-border rounded-xl p-6 sm:p-7 min-h-[560px] shadow-sm">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-5">
+            <div className="flex items-center justify-between border-b border-border pb-3.5 mb-5">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-xs font-bold text-secondary-text uppercase tracking-wider">
                   Question {currentIndex + 1} of {totalQuestions}
                 </span>
                 <Badge variant={currentQuestion.difficulty === 'EASY' ? 'success' : currentQuestion.difficulty === 'HARD' ? 'error' : 'warning'}>
@@ -331,17 +331,29 @@ export default function TestSessionPage() {
                 onClick={handleToggleFlag}
                 className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors flex items-center gap-1.5 ${
                   currentAnswer?.isFlagged
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                    : 'bg-secondary border-border text-secondary-text hover:text-primary'
                 }`}
               >
-                <Flag size={13} className={currentAnswer?.isFlagged ? 'fill-amber-400 text-amber-400' : ''} />
+                <Flag size={13} className={currentAnswer?.isFlagged ? 'fill-amber-500 text-amber-500' : ''} />
                 {currentAnswer?.isFlagged ? 'Flagged' : 'Flag for Review'}
               </button>
             </div>
 
+            {/* Optional Reading Passage for Verbal Questions */}
+            {currentQuestion.passage && (
+              <div className="mb-5 p-4 rounded-lg bg-secondary/40 border border-border max-h-60 overflow-y-auto space-y-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                  Reading Passage — {currentQuestion.passage.title}
+                </div>
+                <div className="text-xs sm:text-sm text-secondary-text leading-relaxed whitespace-pre-line">
+                  {currentQuestion.passage.content}
+                </div>
+              </div>
+            )}
+
             {/* Question Text */}
-            <h2 className="text-base sm:text-lg font-semibold text-white leading-relaxed mb-6">
+            <h2 className="text-base sm:text-lg font-semibold text-primary leading-relaxed mb-6">
               {currentQuestion.text}
             </h2>
 
@@ -357,15 +369,15 @@ export default function TestSessionPage() {
                     onClick={() => handleSelectOption(option.id)}
                     className={`w-full text-left p-3.5 rounded-lg border transition-colors flex items-center gap-3.5 ${
                       isSelected
-                        ? 'bg-navy-800 border-teal-500 text-white font-medium ring-1 ring-teal-500/40'
-                        : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        ? 'bg-accent-soft border-accent/80 text-primary font-medium ring-1 ring-accent/40'
+                        : 'bg-secondary/40 border-border text-primary hover:bg-secondary hover:border-border'
                     }`}
                   >
                     <span
                       className={`w-6 h-6 rounded flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
                         isSelected
-                          ? 'bg-teal-600 text-white'
-                          : 'bg-slate-800 text-slate-400 border border-slate-700'
+                          ? 'bg-accent text-white'
+                          : 'bg-secondary text-secondary-text border border-border'
                       }`}
                     >
                       {letter}
@@ -378,11 +390,11 @@ export default function TestSessionPage() {
           </div>
 
           {/* Navigation & Clear */}
-          <div className="pt-5 border-t border-slate-800 flex items-center justify-between mt-6">
+          <div className="pt-5 border-t border-border flex items-center justify-between mt-6">
             <button
               onClick={handleClearSelection}
               disabled={currentAnswer?.selectedOptionId === null}
-              className="text-xs text-slate-500 hover:text-red-400 transition-colors disabled:opacity-30 flex items-center gap-1"
+              className="text-xs text-secondary-text hover:text-red-500 transition-colors disabled:opacity-30 flex items-center gap-1"
             >
               <RotateCcw size={13} /> Clear Choice
             </button>
@@ -391,7 +403,7 @@ export default function TestSessionPage() {
               <button
                 onClick={() => handleNavigate(currentIndex - 1)}
                 disabled={currentIndex === 0}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors disabled:opacity-30 flex items-center gap-1"
+                className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-xs font-semibold text-primary transition-colors disabled:opacity-30 flex items-center gap-1"
               >
                 <ChevronLeft size={15} /> Previous
               </button>
@@ -399,7 +411,7 @@ export default function TestSessionPage() {
               <button
                 onClick={() => handleNavigate(currentIndex + 1)}
                 disabled={currentIndex === totalQuestions - 1}
-                className="px-4 py-1.5 rounded-lg bg-navy-700 hover:bg-navy-600 text-white text-xs font-semibold transition-colors disabled:opacity-30 flex items-center gap-1 border border-navy-600/60 shadow-subtle"
+                className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-colors disabled:opacity-30 flex items-center gap-1 shadow-sm"
               >
                 Next <ChevronRight size={15} />
               </button>
@@ -409,24 +421,24 @@ export default function TestSessionPage() {
 
         {/* Right: Question Palette */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-subtle">
-            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-300 mb-3">
+          <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-primary mb-3">
               Question Navigator
             </h3>
 
             {/* Legend Stats */}
             <div className="grid grid-cols-3 gap-2 mb-4 text-center">
               <div className="p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
-                <div className="text-xs font-bold text-emerald-400">{answeredCount}</div>
-                <div className="text-[10px] text-slate-400 uppercase">Answered</div>
+                <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{answeredCount}</div>
+                <div className="text-[10px] text-secondary-text uppercase">Answered</div>
               </div>
               <div className="p-2 rounded bg-amber-500/10 border border-amber-500/20">
-                <div className="text-xs font-bold text-amber-400">{flaggedCount}</div>
-                <div className="text-[10px] text-slate-400 uppercase">Flagged</div>
+                <div className="text-xs font-bold text-amber-600 dark:text-amber-400">{flaggedCount}</div>
+                <div className="text-[10px] text-secondary-text uppercase">Flagged</div>
               </div>
-              <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                <div className="text-xs font-bold text-slate-400">{totalQuestions - answeredCount}</div>
-                <div className="text-[10px] text-slate-500 uppercase">Remaining</div>
+              <div className="p-2 rounded bg-secondary border border-border">
+                <div className="text-xs font-bold text-primary">{totalQuestions - answeredCount}</div>
+                <div className="text-[10px] text-muted-text uppercase">Remaining</div>
               </div>
             </div>
 
@@ -438,15 +450,15 @@ export default function TestSessionPage() {
                 const isAnswered = ans?.selectedOptionId !== null;
                 const isFlagged = ans?.isFlagged;
 
-                let btnStyle = 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-200';
+                let btnStyle = 'bg-secondary/60 border-border text-secondary-text hover:bg-secondary hover:text-primary';
                 if (isFlagged) {
-                  btnStyle = 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold';
+                  btnStyle = 'bg-amber-500/20 border-amber-500/50 text-amber-700 dark:text-amber-300 font-bold';
                 } else if (isAnswered) {
-                  btnStyle = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold';
+                  btnStyle = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-bold';
                 }
 
                 if (isCurrent) {
-                  btnStyle += ' ring-2 ring-teal-400 ring-offset-2 ring-offset-slate-900 font-bold text-white';
+                  btnStyle += ' ring-2 ring-accent ring-offset-2 ring-offset-background font-bold text-primary';
                 }
 
                 return (
@@ -457,7 +469,7 @@ export default function TestSessionPage() {
                   >
                     {idx + 1}
                     {isFlagged && (
-                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
                     )}
                   </button>
                 );
@@ -466,9 +478,9 @@ export default function TestSessionPage() {
           </div>
 
           {/* Proctored Rules Note */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-[11px] text-slate-400 space-y-1.5 shadow-subtle">
-            <div className="font-semibold text-slate-300 flex items-center gap-1.5 text-xs">
-              <ShieldAlert size={13} className="text-teal-400" /> Proctored Test Rules
+          <div className="bg-card border border-border rounded-xl p-4 text-[11px] text-secondary-text space-y-1.5 shadow-sm">
+            <div className="font-semibold text-primary flex items-center gap-1.5 text-xs">
+              <ShieldAlert size={13} className="text-accent" /> Proctored Test Rules
             </div>
             <p>• Avoid leaving fullscreen or switching browser tabs.</p>
             <p>• Proctor events are recorded in your attempt audit log.</p>
@@ -479,31 +491,31 @@ export default function TestSessionPage() {
 
       {/* Confirmation Submit Modal */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-sm w-full space-y-4 shadow-elevated">
-            <h3 className="text-base font-bold text-white">Submit Assessment?</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              You have completed <strong className="text-white">{answeredCount}</strong> of{' '}
-              <strong className="text-white">{totalQuestions}</strong> questions.
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl p-6 max-w-sm w-full space-y-4 shadow-xl">
+            <h3 className="text-base font-bold text-primary">Submit Assessment?</h3>
+            <p className="text-xs text-secondary-text leading-relaxed">
+              You have completed <strong className="text-primary">{answeredCount}</strong> of{' '}
+              <strong className="text-primary">{totalQuestions}</strong> questions.
               {totalQuestions - answeredCount > 0 && (
-                <span className="text-amber-400 block mt-1 font-medium">
+                <span className="text-amber-600 dark:text-amber-400 block mt-1 font-medium">
                   {totalQuestions - answeredCount} question(s) remain unanswered!
                 </span>
               )}
             </p>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
               <button
                 onClick={() => setShowSubmitModal(false)}
                 disabled={submitting}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 transition-colors"
+                className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-xs font-medium text-primary border border-border transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => submitAll(false)}
                 disabled={submitting}
-                className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold transition-colors"
+                className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-colors shadow-sm"
               >
                 {submitting ? 'Submitting…' : 'Confirm Submit'}
               </button>

@@ -119,11 +119,79 @@ async def get_my_performance(
         "student_name": student_name,
         "readiness_score": round(metrics.get("total_score", 0.0), 1),
         "aptitude_accuracy": round(metrics.get("aptitude_score", 0.0), 1),
+        "verbal_score": round(metrics.get("verbal_score", 0.0), 1),
         "coding_accuracy": round(metrics.get("coding_score", 0.0), 1),
         "tests_completed": tests_completed,
         "practice_attempts": practice_count,
         "streak_days": student_profile.streak_days or 0,
         "has_data": (tests_completed > 0 or practice_count > 0),
+    }
+
+
+async def get_my_verbal_performance(
+    student_profile: StudentProfile, db: AsyncSession
+) -> Dict[str, Any]:
+    """
+    Returns detailed Verbal Ability breakdown across its 8 core sections for the authenticated student.
+    """
+    analytics = await AdaptiveEngine.get_student_topic_analytics(db, student_profile.id)
+    v_res = await db.execute(
+        select(Topic)
+        .join(Subject, Subject.id == Topic.subject_id)
+        .where(Subject.name == "Verbal Ability")
+    )
+    verbal_topic_map = {t.id: t for t in v_res.scalars().all()}
+
+    sections_agg: Dict[str, Dict[str, Any]] = {}
+    weak_verbal_topics = []
+    total_att = 0
+    total_corr = 0
+
+    for item in analytics:
+        tid = item["topic_id"]
+        t_obj = verbal_topic_map.get(tid)
+        if not t_obj:
+            continue
+        sec = t_obj.section or "General Verbal"
+        if sec not in sections_agg:
+            sections_agg[sec] = {"section": sec, "attempted": 0, "correct": 0, "topics_practiced": 0}
+        att = item.get("questions_attempted", 0)
+        corr = item.get("questions_correct", 0)
+        if att > 0:
+            sections_agg[sec]["attempted"] += att
+            sections_agg[sec]["correct"] += corr
+            sections_agg[sec]["topics_practiced"] += 1
+            total_att += att
+            total_corr += corr
+            acc = round((corr / att) * 100.0, 1)
+            if acc < 65.0:
+                weak_verbal_topics.append({
+                    "topic": item["topic_name"],
+                    "section": sec,
+                    "accuracy": acc,
+                    "skill_rating": item.get("skill_rating", 1000.0),
+                })
+
+    sections_summary = []
+    for sec, stats in sections_agg.items():
+        acc = round((stats["correct"] / stats["attempted"]) * 100.0, 1) if stats["attempted"] > 0 else None
+        sections_summary.append({
+            "section": sec,
+            "attempted": stats["attempted"],
+            "correct": stats["correct"],
+            "accuracy": acc,
+            "topics_practiced": stats["topics_practiced"],
+        })
+
+    weak_verbal_topics.sort(key=lambda x: x["accuracy"])
+    overall_verbal_acc = round((total_corr / total_att) * 100.0, 1) if total_att > 0 else 0.0
+
+    return {
+        "verbal_score": round(getattr(student_profile, "verbal_score", 0.0) or overall_verbal_acc, 1),
+        "total_verbal_attempts": total_att,
+        "overall_verbal_accuracy": overall_verbal_acc,
+        "sections_breakdown": sections_summary,
+        "weak_verbal_topics": weak_verbal_topics[:5],
     }
 
 

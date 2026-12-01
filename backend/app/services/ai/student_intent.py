@@ -24,6 +24,7 @@ class StudentQueryIntent(str, Enum):
     STUDY_PLAN = "study_plan"
     PRACTICE = "practice"
     CODING_PERFORMANCE = "coding_performance"
+    VERBAL_PERFORMANCE = "verbal_performance"
     QUESTION_EXPLANATION = "question_explanation"
     DATA_QUERY = "data_query"
 
@@ -118,10 +119,21 @@ _CODING_PATTERNS = [
     r"\bhow.*(in |at )coding\b",
     r"\bcoding performance\b",
     r"\bcoding (score|accuracy|stats|pass rate|problems)\b",
+    r"\bprogramming performance\b",
     r"\balgorithm(ic)? performance\b",
     r"\bleetcode\b",
     r"\bcode submissions\b",
     r"\bmy coding\b",
+]
+
+_VERBAL_PATTERNS = [
+    r"\bverbal\b",
+    r"\bgrammar\b",
+    r"\bvocabulary\b",
+    r"\breading comprehension\b",
+    r"\bcloze test\b",
+    r"\bwritten communication\b",
+    r"\bhow.*(in |at )(verbal|english|grammar)\b",
 ]
 
 # Question explanation / why wrong
@@ -219,6 +231,12 @@ def classify_student_intent(
     for p in _CODING_PATTERNS:
         if re.search(p, clean_q, re.IGNORECASE):
             return StudentQueryIntent.CODING_PERFORMANCE
+
+    # 9b. Verbal performance
+    for p in _VERBAL_PATTERNS:
+        if re.search(p, clean_q, re.IGNORECASE):
+            if re.search(r"\b(i|my|me|score|performance|accuracy|weak|progress|stats|how am i)\b", clean_q, re.IGNORECASE):
+                return StudentQueryIntent.VERBAL_PERFORMANCE
 
     # 10. General performance
     for p in _PERFORMANCE_PATTERNS:

@@ -142,7 +142,12 @@ async def seed():
                 print(f"  Created subject: {subj.name}")
 
             # Seed topics
-            for top_idx, (tname, tdesc) in enumerate(sdata["topics"]):
+            for top_idx, item in enumerate(sdata["topics"]):
+                if len(item) == 3:
+                    tname, tdesc, tsec = item
+                else:
+                    tname, tdesc = item
+                    tsec = None
                 existing_t = await db.execute(
                     sa_select(Topic).where(Topic.subject_id == subj.id).where(Topic.name == tname)
                 )
@@ -152,9 +157,13 @@ async def seed():
                         subject_id=subj.id,
                         name=tname,
                         description=tdesc,
+                        section=tsec,
                         order_index=top_idx,
                     )
                     db.add(t)
+                    await db.flush()
+                elif tsec and not t.section:
+                    t.section = tsec
                     await db.flush()
                 topic_map[tname] = t
 

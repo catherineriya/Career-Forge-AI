@@ -32,20 +32,20 @@ export default function CodingSubmissionsPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4 pb-2 border-b border-slate-800">
+      <div className="flex items-center justify-between gap-4 pb-2 border-b border-border">
         <div>
           <button
             onClick={() => navigate('/student/coding')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors mb-2"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-text hover:text-primary transition-colors mb-2"
           >
             <ArrowLeft size={15} />
             Back to Coding Hub
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold font-display text-white flex items-center gap-2">
-            <History size={20} className="text-teal-400" />
+          <h1 className="text-xl sm:text-2xl font-bold text-primary flex items-center gap-2">
+            <History size={20} className="text-accent" />
             Coding Submission History
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-secondary-text mt-0.5">
             Audit history of your compiler submissions, execution scores, and test verdicts.
           </p>
         </div>
@@ -56,15 +56,15 @@ export default function CodingSubmissionsPage() {
           <LoadingSpinner size="lg" />
         </div>
       ) : submissions.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-slate-800 rounded-xl bg-slate-900">
-          <FileCode size={36} className="text-slate-600 mx-auto mb-2" />
-          <h3 className="text-sm font-semibold text-slate-200">No submissions found</h3>
-          <p className="text-xs text-slate-400 mt-1">
+        <div className="text-center py-16 border border-dashed border-border rounded-xl bg-card">
+          <FileCode size={36} className="text-muted-text mx-auto mb-2" />
+          <h3 className="text-sm font-semibold text-primary">No submissions found</h3>
+          <p className="text-xs text-secondary-text mt-1">
             Solve problems in the Coding Practice Hub to see your submissions logged here.
           </p>
         </div>
       ) : (
-        <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-subtle">
+        <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="cf-table">
               <thead>
@@ -85,10 +85,10 @@ export default function CodingSubmissionsPage() {
 
                   return (
                     <tr key={sub.id}>
-                      <td className="font-semibold text-white">
+                      <td className="font-semibold text-primary">
                         {sub.question_title || `Problem #${sub.coding_question_id}`}
                       </td>
-                      <td className="uppercase text-slate-400 font-mono">
+                      <td className="uppercase text-secondary-text font-mono">
                         {sub.language}
                       </td>
                       <td>
@@ -96,19 +96,19 @@ export default function CodingSubmissionsPage() {
                           {sub.verdict.replace(/_/g, ' ')}
                         </Badge>
                       </td>
-                      <td className="font-semibold text-slate-200">
+                      <td className="font-semibold text-primary">
                         {sub.score} pts
                       </td>
-                      <td className="text-slate-400">
+                      <td className="text-secondary-text">
                         {sub.test_cases_passed} / {sub.test_cases_total}
                       </td>
-                      <td className="text-slate-400">
+                      <td className="text-secondary-text">
                         {dateStr}
                       </td>
                       <td className="text-right">
                         <button
                           onClick={() => setSelectedSub(sub)}
-                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition-colors"
+                          className="px-2.5 py-1 rounded bg-secondary hover:bg-secondary/80 text-primary border border-border text-xs font-medium transition-colors"
                         >
                           View Code
                         </button>
@@ -124,14 +124,14 @@ export default function CodingSubmissionsPage() {
 
       {/* Code Modal */}
       {selectedSub && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 w-full max-w-3xl rounded-xl border border-slate-800 overflow-hidden shadow-elevated flex flex-col max-h-[85vh]">
-            <div className="p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card w-full max-w-3xl rounded-xl border border-border overflow-hidden shadow-xl flex flex-col max-h-[85vh]">
+            <div className="p-4 bg-secondary/80 border-b border-border flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-sm text-white">
+                <h3 className="font-bold text-sm text-primary">
                   {selectedSub.question_title} — Submission #{selectedSub.id}
                 </h3>
-                <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                <div className="text-[11px] text-secondary-text mt-0.5 flex items-center gap-2">
                   <span className="uppercase font-mono">{selectedSub.language}</span>
                   <span>•</span>
                   <span>Score: {selectedSub.score}</span>
@@ -142,7 +142,7 @@ export default function CodingSubmissionsPage() {
 
               <button
                 onClick={() => setSelectedSub(null)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-primary border border-border text-xs font-medium transition-colors"
               >
                 Close
               </button>
@@ -150,20 +150,20 @@ export default function CodingSubmissionsPage() {
 
             <div className="p-4 overflow-y-auto space-y-4 text-xs">
               <div>
-                <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-1">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-secondary-text mb-1">
                   Submitted Code
                 </div>
-                <pre className="font-mono text-xs p-4 rounded-lg bg-slate-950 border border-slate-800 text-emerald-400/90 overflow-x-auto whitespace-pre">
+                <pre className="font-mono text-xs p-4 rounded-lg bg-secondary/80 border border-border text-primary overflow-x-auto whitespace-pre">
                   {selectedSub.source_code}
                 </pre>
               </div>
 
               {selectedSub.compile_output && (
                 <div>
-                  <div className="text-[11px] uppercase tracking-wider font-semibold text-red-400 mb-1">
+                  <div className="text-[11px] uppercase tracking-wider font-semibold text-red-600 dark:text-red-400 mb-1">
                     Compiler Diagnostics
                   </div>
-                  <pre className="font-mono text-xs p-3 rounded-lg bg-red-950/20 border border-red-500/30 text-red-200 whitespace-pre-wrap">
+                  <pre className="font-mono text-xs p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-500/30 text-red-700 dark:text-red-200 whitespace-pre-wrap">
                     {selectedSub.compile_output}
                   </pre>
                 </div>

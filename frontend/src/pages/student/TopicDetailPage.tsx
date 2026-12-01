@@ -63,17 +63,17 @@ export default function TopicDetailPage() {
   return (
     <div className="space-y-6">
       {/* Top Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <button
           onClick={() => navigate('/student/learn')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-text hover:text-primary transition-colors"
         >
           <ArrowLeft size={15} /> Back to Learning Hub
         </button>
 
         <button
           onClick={() => navigate(`/student/practice?topic_id=${topicId}`)}
-          className="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle"
+          className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
         >
           <Target size={14} />
           Practice Questions
@@ -83,9 +83,9 @@ export default function TopicDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Lesson Directory */}
         <div className="lg:col-span-4 space-y-3">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-subtle">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-              <BookOpen size={14} className="text-teal-400" />
+          <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-secondary-text mb-3 flex items-center gap-2">
+              <BookOpen size={14} className="text-accent" />
               Topic Lessons ({lessons.length})
             </h2>
 
@@ -99,21 +99,21 @@ export default function TopicDetailPage() {
                     onClick={() => setSelectedLesson(lesson)}
                     className={`w-full text-left p-3 rounded-lg border text-xs transition-colors flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-navy-800 border-teal-500/60 text-white font-semibold shadow-subtle'
-                        : 'bg-slate-950/70 border-slate-850 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 border-slate-800'
+                        ? 'bg-accent-soft border-accent/60 text-primary font-semibold shadow-sm'
+                        : 'bg-secondary/60 border-border text-secondary-text hover:text-primary hover:bg-secondary'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-5 h-5 rounded bg-slate-800 flex items-center justify-center text-[10px] font-mono font-bold text-slate-300 shrink-0">
+                      <span className="w-5 h-5 rounded bg-secondary border border-border flex items-center justify-center text-[10px] font-mono font-bold text-secondary-text shrink-0">
                         {idx + 1}
                       </span>
                       <span className="truncate">{lesson.title}</span>
                     </div>
 
                     {isCompleted ? (
-                      <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                      <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                     ) : (
-                      <ChevronRight size={13} className="text-slate-600 shrink-0" />
+                      <ChevronRight size={13} className="text-muted-text shrink-0" />
                     )}
                   </button>
                 );
@@ -125,13 +125,13 @@ export default function TopicDetailPage() {
         {/* Right Column: Selected Lesson Content */}
         <div className="lg:col-span-8">
           {selectedLesson ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-subtle">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+            <div className="bg-card border border-border rounded-xl p-6 sm:p-7 space-y-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
                 <div>
-                  <div className="text-[10px] font-bold text-teal-400 uppercase tracking-wider mb-1">
+                  <div className="text-[10px] font-bold text-accent uppercase tracking-wider mb-1">
                     Lesson Content
                   </div>
-                  <h1 className="text-xl sm:text-2xl font-bold text-white font-display">
+                  <h1 className="text-xl sm:text-2xl font-bold text-primary">
                     {selectedLesson.title}
                   </h1>
                 </div>
@@ -141,8 +141,8 @@ export default function TopicDetailPage() {
                   disabled={completing || completedLessonIds.includes(selectedLesson.id)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                     completedLessonIds.includes(selectedLesson.id)
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 cursor-default'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 cursor-default'
+                      : 'bg-secondary hover:bg-secondary/80 text-primary border border-border'
                   }`}
                 >
                   <CheckCircle2 size={14} />
@@ -150,20 +150,20 @@ export default function TopicDetailPage() {
                 </button>
               </div>
 
-              {/* Lesson Text Container */}
-              <div className="bg-slate-950/80 rounded-lg p-5 border border-slate-800/80 text-slate-300 text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-sans">
+              {/* Lesson Text Container - Document Style */}
+              <div className="bg-secondary/40 rounded-lg p-5 border border-border text-primary text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-sans">
                 {selectedLesson.content}
               </div>
 
               {/* Action footer */}
-              <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs text-slate-500 flex items-center gap-1.5">
+              <div className="pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-secondary-text flex items-center gap-1.5">
                   <Clock size={13} /> Estimated study time: ~5 mins
                 </div>
 
                 <button
                   onClick={() => navigate(`/student/practice?topic_id=${topicId}`)}
-                  className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-subtle"
+                  className="px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Target size={14} />
                   Practice Topic Questions
@@ -171,9 +171,9 @@ export default function TopicDetailPage() {
               </div>
             </div>
           ) : (
-            <div className="bg-slate-900 border border-dashed border-slate-800 rounded-xl p-12 text-center">
-              <BookOpen size={36} className="text-slate-600 mx-auto mb-2" />
-              <p className="text-xs font-medium text-slate-400">Select a lesson from the outline</p>
+            <div className="bg-card border border-dashed border-border rounded-xl p-12 text-center">
+              <BookOpen size={36} className="text-muted-text mx-auto mb-2" />
+              <p className="text-xs font-medium text-secondary-text">Select a lesson from the outline</p>
             </div>
           )}
         </div>

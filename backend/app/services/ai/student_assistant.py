@@ -20,6 +20,7 @@ from app.services.ai.student_intent import classify_student_intent, StudentQuery
 from app.services.ai.student_tools import (
     get_active_assessment,
     get_my_performance,
+    get_my_verbal_performance,
     get_my_placement_readiness,
     get_my_weak_topics,
     get_my_strong_topics,
@@ -215,6 +216,10 @@ async def process_student_query(
         elif intent == StudentQueryIntent.CODING_PERFORMANCE:
             tool_name = "get_my_coding_performance"
             structured_data = await get_my_coding_performance(student_profile, db)
+
+        elif intent == StudentQueryIntent.VERBAL_PERFORMANCE:
+            tool_name = "get_my_verbal_performance"
+            structured_data = await get_my_verbal_performance(student_profile, db)
 
         elif intent == StudentQueryIntent.STUDY_PLAN:
             tool_name = "generate_study_plan_data"

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BarChart3, Users, Brain, Code2, AlertTriangle, ShieldAlert,
-  Sparkles, CheckCircle2, XCircle, ArrowRight, Eye, RefreshCw, TrendingUp
+  Sparkles, CheckCircle2, Eye, RefreshCw, TrendingUp
 } from 'lucide-react';
 import { api } from '@/services/api';
 import type {
@@ -48,7 +48,6 @@ export default function TrainerAnalyticsPage() {
       setPlagiarism(pl);
       setReadiness(rd);
 
-      // Load malpractice & anomalies for first test if available
       try {
         const tests = await api.getTrainerTests();
         if (tests && tests.length > 0) {
@@ -92,25 +91,25 @@ export default function TrainerAnalyticsPage() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in pb-12">
+    <div className="space-y-8 pb-12">
       {/* Top Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-subtle">
+      <div className="bg-card border border-border rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium mb-3">
-            <Sparkles size={14} className="text-teal-400" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-secondary border border-border text-secondary-text text-xs font-medium mb-3">
+            <Sparkles size={14} className="text-accent" />
             <span>Trainer Intelligence Hub • Machine Learning & Analytics</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
             Cohort Analytics Engine
           </h1>
-          <p className="text-slate-400 mt-1.5 text-xs sm:text-sm max-w-xl">
+          <p className="text-secondary-text mt-1.5 text-xs sm:text-sm max-w-xl leading-relaxed">
             Real-time multi-dimensional assessment metrics, K-Means student grouping, code similarity detection, and automated malpractice risk monitoring.
           </p>
         </div>
 
         <button
           onClick={loadAllAnalytics}
-          className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition-colors flex items-center gap-2 self-start md:self-auto"
+          className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-primary font-medium text-xs transition-colors flex items-center gap-2 self-start md:self-auto shadow-sm"
         >
           <RefreshCw size={14} />
           Refresh Analytics
@@ -122,47 +121,42 @@ export default function TrainerAnalyticsPage() {
         <StatCard
           label="Cohort Size"
           value={`${overview?.student_count || 0}`}
-          icon={<Users size={18} className="text-blue-400" />}
+          icon={<Users size={18} className="text-accent" />}
           trend="Enrolled candidates"
           trendUp={true}
-          color="blue"
         />
         <StatCard
           label="Avg Aptitude"
           value={`${overview?.avg_aptitude_score || 0}%`}
-          icon={<Brain size={18} className="text-teal-400" />}
+          icon={<Brain size={18} className="text-accent" />}
           trend="Mastery index"
           trendUp={true}
-          color="teal"
         />
         <StatCard
           label="Avg Coding"
           value={`${overview?.avg_coding_score || 0}%`}
-          icon={<Code2 size={18} className="text-emerald-400" />}
+          icon={<Code2 size={18} className="text-emerald-600 dark:text-emerald-400" />}
           trend="Test case pass rate"
           trendUp={true}
-          color="green"
         />
         <StatCard
           label="Avg Test Score"
           value={`${overview?.avg_test_score || 0}%`}
-          icon={<BarChart3 size={18} className="text-amber-400" />}
+          icon={<BarChart3 size={18} className="text-amber-600 dark:text-amber-400" />}
           trend="Graded assessments"
           trendUp={true}
-          color="orange"
         />
         <StatCard
           label="At-Risk Students"
           value={`${overview?.at_risk_count || 0}`}
-          icon={<AlertTriangle size={18} className="text-red-400" />}
+          icon={<AlertTriangle size={18} className="text-red-500" />}
           trend="Requires intervention"
           trendUp={false}
-          color="orange"
         />
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-2 border-b border-border/40 pb-2 overflow-x-auto text-xs font-semibold">
+      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto text-xs font-semibold">
         {[
           { key: 'clusters', label: 'K-Means Grouping', icon: Users },
           { key: 'readiness', label: 'Placement Readiness (XGBoost)', icon: TrendingUp },
@@ -178,10 +172,10 @@ export default function TrainerAnalyticsPage() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key as any)}
-              className={`px-4 py-2 rounded-xl flex items-center gap-2 transition-all shrink-0 ${
+              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-colors shrink-0 border ${
                 isActive
-                  ? 'bg-forge-600 text-white shadow-md shadow-forge-500/20'
-                  : 'text-muted-foreground hover:bg-white/5'
+                  ? 'bg-accent text-white border-accent shadow-sm'
+                  : 'bg-card text-secondary-text hover:text-primary hover:bg-secondary border-border'
               }`}
             >
               <Icon size={14} />
@@ -195,10 +189,10 @@ export default function TrainerAnalyticsPage() {
       {activeTab === 'clusters' && (
         <div className="space-y-6">
           {clustering?.status === 'INSUFFICIENT_DATA' ? (
-            <div className="glass-card p-8 rounded-2xl border border-border/60 text-center">
-              <Users size={36} className="text-muted-foreground/40 mx-auto mb-2" />
-              <h3 className="font-bold text-sm text-foreground">Insufficient Data for Clustering</h3>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">
+            <div className="bg-card p-8 rounded-xl border border-border text-center shadow-sm">
+              <Users size={36} className="text-muted-text mx-auto mb-2" />
+              <h3 className="font-bold text-sm text-primary">Insufficient Data for Clustering</h3>
+              <p className="text-xs text-secondary-text max-w-md mx-auto mt-1">
                 {clustering.message || 'K-Means clustering requires at least 3 students with performance history.'}
               </p>
             </div>
@@ -209,31 +203,31 @@ export default function TrainerAnalyticsPage() {
                 {clustering?.clusters.map((c) => (
                   <div
                     key={c.cluster_id}
-                    className="glass-card p-5 rounded-2xl border border-border/60 space-y-3"
+                    className="bg-card p-5 rounded-xl border border-border space-y-3 shadow-sm"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-sm text-foreground">{c.label}</span>
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-muted-foreground">
+                      <span className="font-bold text-sm text-primary">{c.label}</span>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-secondary border border-border text-secondary-text">
                         {c.student_count} Students
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-muted-foreground pt-2 border-t border-border/30">
+                    <div className="space-y-1.5 text-xs text-secondary-text pt-2 border-t border-border">
                       <div className="flex justify-between">
                         <span>Avg Aptitude:</span>
-                        <strong className="text-foreground">{c.avg_aptitude}%</strong>
+                        <strong className="text-primary">{c.avg_aptitude}%</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Avg Coding:</span>
-                        <strong className="text-foreground">{c.avg_coding}%</strong>
+                        <strong className="text-primary">{c.avg_coding}%</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Avg Assessment:</span>
-                        <strong className="text-foreground">{c.avg_test_score}%</strong>
+                        <strong className="text-primary">{c.avg_test_score}%</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Avg Streak:</span>
-                        <strong className="text-foreground">{c.avg_streak} days</strong>
+                        <strong className="text-primary">{c.avg_streak} days</strong>
                       </div>
                     </div>
                   </div>
@@ -241,30 +235,30 @@ export default function TrainerAnalyticsPage() {
               </div>
 
               {/* Student Assignments Table */}
-              <div className="glass-card rounded-2xl border border-border/60 overflow-hidden">
-                <div className="p-4 bg-white/5 border-b border-border/40 font-bold text-xs text-foreground">
+              <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                <div className="p-4 bg-secondary/70 border-b border-border font-bold text-xs text-primary">
                   Individual Student Performance Groupings
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-white/5 border-b border-border/30 text-[11px] uppercase text-muted-foreground">
+                  <table className="cf-table">
+                    <thead>
                       <tr>
-                        <th className="py-3 px-4">Student</th>
-                        <th className="py-3 px-4">Assigned Cluster</th>
-                        <th className="py-3 px-4">Aptitude Score</th>
-                        <th className="py-3 px-4">Coding Score</th>
-                        <th className="py-3 px-4">Avg Assessment</th>
-                        <th className="py-3 px-4 text-right">Profile</th>
+                        <th>Student</th>
+                        <th>Assigned Cluster</th>
+                        <th>Aptitude Score</th>
+                        <th>Coding Score</th>
+                        <th>Avg Assessment</th>
+                        <th className="text-right">Profile</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/20">
+                    <tbody>
                       {clustering?.students.map((st) => (
-                        <tr key={st.student_id} className="hover:bg-white/5 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-foreground">
+                        <tr key={st.student_id}>
+                          <td className="font-semibold text-primary">
                             {st.full_name}
-                            <div className="text-[11px] text-muted-foreground font-normal">{st.email}</div>
+                            <div className="text-[11px] text-secondary-text font-normal">{st.email}</div>
                           </td>
-                          <td className="py-3 px-4">
+                          <td>
                             <Badge
                               variant={
                                 st.performance_group.includes('High') || st.performance_group.includes('Proficient')
@@ -277,13 +271,13 @@ export default function TrainerAnalyticsPage() {
                               {st.performance_group}
                             </Badge>
                           </td>
-                          <td className="py-3 px-4 font-medium text-foreground">{st.aptitude_score || 0}%</td>
-                          <td className="py-3 px-4 font-medium text-foreground">{st.coding_score || 0}%</td>
-                          <td className="py-3 px-4 font-medium text-foreground">{st.avg_test_score || 0}%</td>
-                          <td className="py-3 px-4 text-right">
+                          <td className="font-medium text-primary">{st.aptitude_score || 0}%</td>
+                          <td className="font-medium text-primary">{st.coding_score || 0}%</td>
+                          <td className="font-medium text-primary">{st.avg_test_score || 0}%</td>
+                          <td className="text-right">
                             <button
                               onClick={() => navigate(`/trainer/analytics/students/${st.student_id}`)}
-                              className="px-3 py-1 rounded-lg bg-forge-600/20 hover:bg-forge-600 text-forge-300 hover:text-white border border-forge-500/30 text-xs font-semibold transition-colors flex items-center gap-1 ml-auto"
+                              className="px-3 py-1 rounded-lg bg-secondary hover:bg-secondary/80 text-primary border border-border text-xs font-semibold transition-colors inline-flex items-center gap-1"
                             >
                               <Eye size={12} /> View
                             </button>
@@ -301,49 +295,49 @@ export default function TrainerAnalyticsPage() {
 
       {/* TAB CONTENT: Plagiarism Review */}
       {activeTab === 'plagiarism' && (
-        <div className="glass-card rounded-2xl border border-border/60 overflow-hidden space-y-4">
-          <div className="p-4 bg-white/5 border-b border-border/40 flex items-center justify-between">
+        <div className="bg-card rounded-xl border border-border overflow-hidden space-y-4 shadow-sm">
+          <div className="p-4 bg-secondary/70 border-b border-border flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-sm text-foreground">Code Similarity & Plagiarism Review</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <h3 className="font-bold text-sm text-primary">Code Similarity & Plagiarism Review</h3>
+              <p className="text-xs text-secondary-text mt-0.5">
                 Submissions analyzed across token n-grams, identifier normalization, and whitespace stripping.
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-500/30">
               {plagiarism?.flagged_pairs_count || 0} Flagged Pairs
             </span>
           </div>
 
           {plagiarism?.flagged_pairs && plagiarism.flagged_pairs.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-white/5 border-b border-border/30 text-[11px] uppercase text-muted-foreground">
+              <table className="cf-table">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Student A</th>
-                    <th className="py-3 px-4">Student B</th>
-                    <th className="py-3 px-4">Language</th>
-                    <th className="py-3 px-4">Structural Similarity</th>
-                    <th className="py-3 px-4">Risk Level</th>
+                    <th>Student A</th>
+                    <th>Student B</th>
+                    <th>Language</th>
+                    <th>Structural Similarity</th>
+                    <th>Risk Level</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/20">
+                <tbody>
                   {plagiarism.flagged_pairs.map((pair, idx) => (
-                    <tr key={idx} className="hover:bg-white/5">
-                      <td className="py-3 px-4 font-semibold text-foreground">
+                    <tr key={idx}>
+                      <td className="font-semibold text-primary">
                         {pair.student_a_name} (ID: {pair.student_a_id})
                       </td>
-                      <td className="py-3 px-4 font-semibold text-foreground">
+                      <td className="font-semibold text-primary">
                         {pair.student_b_name} (ID: {pair.student_b_id})
                       </td>
-                      <td className="py-3 px-4 uppercase font-mono text-muted-foreground">
+                      <td className="uppercase font-mono text-secondary-text">
                         {pair.language}
                       </td>
-                      <td className="py-3 px-4">
-                        <strong className="text-red-400 font-bold text-sm">
+                      <td>
+                        <strong className="text-red-600 dark:text-red-400 font-bold text-sm">
                           {pair.similarity_score}%
                         </strong>
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <Badge variant={pair.risk_level === 'HIGH' ? 'error' : 'warning'}>
                           {pair.risk_level} RISK
                         </Badge>
@@ -354,8 +348,8 @@ export default function TrainerAnalyticsPage() {
               </table>
             </div>
           ) : (
-            <div className="p-8 text-center text-xs text-muted-foreground">
-              <CheckCircle2 size={32} className="text-emerald-400 mx-auto mb-2 opacity-80" />
+            <div className="p-8 text-center text-xs text-secondary-text">
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2 opacity-80" />
               No suspicious code similarity or copied submissions detected in current batch.
             </div>
           )}
@@ -364,20 +358,20 @@ export default function TrainerAnalyticsPage() {
 
       {/* TAB CONTENT: Malpractice Reports */}
       {activeTab === 'malpractice' && (
-        <div className="glass-card rounded-2xl border border-border/60 overflow-hidden space-y-4">
-          <div className="p-4 bg-white/5 border-b border-border/40 flex items-center justify-between">
+        <div className="bg-card rounded-xl border border-border overflow-hidden space-y-4 shadow-sm">
+          <div className="p-4 bg-secondary/70 border-b border-border flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-sm text-foreground">Proctoring Telemetry & Anti-Malpractice Audit</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <h3 className="font-bold text-sm text-primary">Proctoring Telemetry & Anti-Malpractice Audit</h3>
+              <p className="text-xs text-secondary-text mt-0.5">
                 Tracks tab switches, window blur events, clipboard copy/paste, and fullscreen exit attempts.
               </p>
             </div>
             {malpractice && (
               <div className="flex items-center gap-2 text-xs">
-                <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 font-semibold border border-red-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 font-semibold border border-red-500/30">
                   {malpractice.high_risk_count} High Risk
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold border border-amber-500/30">
                   {malpractice.medium_risk_count} Medium Risk
                 </span>
               </div>
@@ -386,42 +380,42 @@ export default function TrainerAnalyticsPage() {
 
           {malpractice?.student_reports && malpractice.student_reports.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-white/5 border-b border-border/30 text-[11px] uppercase text-muted-foreground">
+              <table className="cf-table">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Candidate</th>
-                    <th className="py-3 px-4">Risk Level</th>
-                    <th className="py-3 px-4">Total Violations</th>
-                    <th className="py-3 px-4">Tab Switches</th>
-                    <th className="py-3 px-4">Window Blurs</th>
-                    <th className="py-3 px-4">Fullscreen Exits</th>
-                    <th className="py-3 px-4">Score</th>
+                    <th>Candidate</th>
+                    <th>Risk Level</th>
+                    <th>Total Violations</th>
+                    <th>Tab Switches</th>
+                    <th>Window Blurs</th>
+                    <th>Fullscreen Exits</th>
+                    <th>Score</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/20">
+                <tbody>
                   {malpractice.student_reports.map((rep) => (
-                    <tr key={rep.attempt_id} className="hover:bg-white/5">
-                      <td className="py-3 px-4 font-semibold text-foreground">
+                    <tr key={rep.attempt_id}>
+                      <td className="font-semibold text-primary">
                         {rep.student_name}
                       </td>
-                      <td className="py-3 px-4">
+                      <td>
                         <Badge variant={rep.risk_level === 'HIGH' ? 'error' : rep.risk_level === 'MEDIUM' ? 'warning' : 'success'}>
                           {rep.risk_level}
                         </Badge>
                       </td>
-                      <td className="py-3 px-4 font-bold text-foreground">
+                      <td className="font-bold text-primary">
                         {rep.total_violations}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground">
+                      <td className="text-secondary-text">
                         {rep.breakdown?.tab_switch || 0}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground">
+                      <td className="text-secondary-text">
                         {rep.breakdown?.window_blur || 0}
                       </td>
-                      <td className="py-3 px-4 text-muted-foreground">
+                      <td className="text-secondary-text">
                         {rep.breakdown?.fullscreen_exit || 0}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-foreground">
+                      <td className="font-semibold text-primary">
                         {rep.percentage !== undefined ? `${rep.percentage}%` : 'In Progress'}
                       </td>
                     </tr>
@@ -430,7 +424,7 @@ export default function TrainerAnalyticsPage() {
               </table>
             </div>
           ) : (
-            <div className="p-8 text-center text-xs text-muted-foreground">
+            <div className="p-8 text-center text-xs text-secondary-text">
               No malpractice events recorded for the selected assessment.
             </div>
           )}
@@ -439,30 +433,30 @@ export default function TrainerAnalyticsPage() {
 
       {/* TAB CONTENT: Behavioral Anomalies (Isolation Forest) */}
       {activeTab === 'anomalies' && (
-        <div className="glass-card rounded-2xl border border-border/60 overflow-hidden space-y-4">
-          <div className="p-4 bg-white/5 border-b border-border/40">
-            <h3 className="font-bold text-sm text-foreground">Isolation Forest Behavioral Anomaly Detection</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
+        <div className="bg-card rounded-xl border border-border overflow-hidden space-y-4 shadow-sm">
+          <div className="p-4 bg-secondary/70 border-b border-border">
+            <h3 className="font-bold text-sm text-primary">Isolation Forest Behavioral Anomaly Detection</h3>
+            <p className="text-xs text-secondary-text mt-0.5">
               Multivariate outlier detection combining completion velocity, score jumps, and violation spikes.
             </p>
           </div>
 
           {anomalies?.status === 'INSUFFICIENT_DATA' ? (
-            <div className="p-8 text-center text-xs text-muted-foreground">
+            <div className="p-8 text-center text-xs text-secondary-text">
               {anomalies.message || 'At least 4 assessment attempts required for statistically meaningful Isolation Forest evaluation.'}
             </div>
           ) : anomalies?.anomalies && anomalies.anomalies.length > 0 ? (
             <div className="p-4 space-y-3">
               {anomalies.anomalies.map((an, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-white/5 border border-red-500/30 flex items-start justify-between gap-4">
+                <div key={idx} className="p-3.5 rounded-lg bg-secondary border border-red-500/30 flex items-start justify-between gap-4">
                   <div>
-                    <div className="font-bold text-xs text-foreground flex items-center gap-2">
+                    <div className="font-bold text-xs text-primary flex items-center gap-2">
                       <span>{an.student_name}</span>
                       <Badge variant={an.risk_level === 'HIGH' ? 'error' : 'warning'}>{an.risk_level} RISK</Badge>
                     </div>
-                    <div className="text-[11px] text-muted-foreground mt-1 flex flex-wrap gap-2">
+                    <div className="text-[11px] text-secondary-text mt-1 flex flex-wrap gap-2">
                       {an.detected_signals.map((sig, sidx) => (
-                        <span key={sidx} className="px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/20">
+                        <span key={sidx} className="px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-500/20">
                           {sig}
                         </span>
                       ))}
@@ -470,15 +464,15 @@ export default function TrainerAnalyticsPage() {
                   </div>
 
                   <div className="text-right text-xs">
-                    <div className="font-bold text-foreground">{an.score_percentage}% Score</div>
-                    <div className="text-[11px] text-muted-foreground">{an.duration_seconds}s duration • {an.violation_count} violations</div>
+                    <div className="font-bold text-primary">{an.score_percentage}% Score</div>
+                    <div className="text-[11px] text-secondary-text">{an.duration_seconds}s duration • {an.violation_count} violations</div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="p-8 text-center text-xs text-muted-foreground">
-              <CheckCircle2 size={32} className="text-emerald-400 mx-auto mb-2 opacity-80" />
+            <div className="p-8 text-center text-xs text-secondary-text">
+              <CheckCircle2 size={32} className="text-emerald-500 mx-auto mb-2 opacity-80" />
               No statistical anomalies detected by Isolation Forest.
             </div>
           )}
@@ -488,37 +482,37 @@ export default function TrainerAnalyticsPage() {
       {/* TAB CONTENT: Topic Mastery */}
       {activeTab === 'topics' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-card p-6 rounded-2xl border border-border/60 space-y-4">
-            <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-              <AlertTriangle size={16} className="text-red-400" />
+          <div className="bg-card p-6 rounded-xl border border-border space-y-4 shadow-sm">
+            <h3 className="font-bold text-sm text-primary flex items-center gap-2">
+              <AlertTriangle size={16} className="text-red-500" />
               Weakest Topics (Needs Attention)
             </h3>
             <div className="space-y-3">
               {topicAnalytics?.weakest?.map((t: any) => (
-                <div key={t.topic_id} className="p-3 rounded-xl bg-white/5 border border-border/40 flex justify-between items-center text-xs">
+                <div key={t.topic_id} className="p-3 rounded-lg bg-secondary border border-border flex justify-between items-center text-xs">
                   <div>
-                    <div className="font-semibold text-foreground">{t.topic_name}</div>
-                    <div className="text-muted-foreground text-[11px]">{t.total_attempted} problems attempted</div>
+                    <div className="font-semibold text-primary">{t.topic_name}</div>
+                    <div className="text-secondary-text text-[11px]">{t.total_attempted} problems attempted</div>
                   </div>
-                  <strong className="text-red-400">{t.accuracy}%</strong>
+                  <strong className="text-red-600 dark:text-red-400 font-mono">{t.accuracy}%</strong>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="glass-card p-6 rounded-2xl border border-border/60 space-y-4">
-            <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-400" />
+          <div className="bg-card p-6 rounded-xl border border-border space-y-4 shadow-sm">
+            <h3 className="font-bold text-sm text-primary flex items-center gap-2">
+              <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
               Strongest Topics (Mastered)
             </h3>
             <div className="space-y-3">
               {topicAnalytics?.strongest?.map((t: any) => (
-                <div key={t.topic_id} className="p-3 rounded-xl bg-white/5 border border-border/40 flex justify-between items-center text-xs">
+                <div key={t.topic_id} className="p-3 rounded-lg bg-secondary border border-border flex justify-between items-center text-xs">
                   <div>
-                    <div className="font-semibold text-foreground">{t.topic_name}</div>
-                    <div className="text-muted-foreground text-[11px]">{t.total_attempted} problems attempted</div>
+                    <div className="font-semibold text-primary">{t.topic_name}</div>
+                    <div className="text-secondary-text text-[11px]">{t.total_attempted} problems attempted</div>
                   </div>
-                  <strong className="text-emerald-400">{t.accuracy}%</strong>
+                  <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{t.accuracy}%</strong>
                 </div>
               ))}
             </div>
@@ -529,25 +523,25 @@ export default function TrainerAnalyticsPage() {
       {/* TAB CONTENT: Coding Analytics */}
       {activeTab === 'coding' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-card p-6 rounded-2xl border border-border/60 space-y-4">
-            <h3 className="font-bold text-sm text-foreground">Language Distribution</h3>
+          <div className="bg-card p-6 rounded-xl border border-border space-y-4 shadow-sm">
+            <h3 className="font-bold text-sm text-primary">Language Distribution</h3>
             <div className="space-y-2 text-xs">
               {Object.entries(codingAnalytics?.language_breakdown || {}).map(([lang, count]: any) => (
-                <div key={lang} className="p-3 rounded-xl bg-white/5 flex justify-between items-center">
-                  <span className="uppercase font-mono font-semibold">{lang}</span>
-                  <span className="font-bold text-forge-300">{count} submissions</span>
+                <div key={lang} className="p-3 rounded-lg bg-secondary border border-border flex justify-between items-center">
+                  <span className="uppercase font-mono font-semibold text-primary">{lang}</span>
+                  <span className="font-bold text-accent">{count} submissions</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="glass-card p-6 rounded-2xl border border-border/60 space-y-4">
-            <h3 className="font-bold text-sm text-foreground">Verdicts & Error Breakdown</h3>
+          <div className="bg-card p-6 rounded-xl border border-border space-y-4 shadow-sm">
+            <h3 className="font-bold text-sm text-primary">Verdicts & Error Breakdown</h3>
             <div className="space-y-2 text-xs">
               {Object.entries(codingAnalytics?.verdict_breakdown || {}).map(([verdict, count]: any) => (
-                <div key={verdict} className="p-3 rounded-xl bg-white/5 flex justify-between items-center">
-                  <span className="font-semibold">{verdict.replace(/_/g, ' ')}</span>
-                  <span className="font-bold text-foreground">{count}</span>
+                <div key={verdict} className="p-3 rounded-lg bg-secondary border border-border flex justify-between items-center">
+                  <span className="font-semibold text-primary">{verdict.replace(/_/g, ' ')}</span>
+                  <span className="font-bold text-primary font-mono">{count}</span>
                 </div>
               ))}
             </div>
@@ -559,20 +553,20 @@ export default function TrainerAnalyticsPage() {
       {activeTab === 'readiness' && (
         <div className="space-y-6">
           {/* Readiness Summary Bar */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-5 rounded-2xl glass-card border border-border/60">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-5 rounded-xl bg-card border border-border shadow-sm">
             <div>
-              <h3 className="font-bold text-base text-foreground flex items-center gap-2">
-                <TrendingUp size={18} className="text-emerald-400" />
+              <h3 className="font-bold text-base text-primary flex items-center gap-2">
+                <TrendingUp size={18} className="text-accent" />
                 XGBoost Placement Readiness Intelligence
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-secondary-text mt-0.5">
                 Multi-dimensional tabular ML model evaluating aptitude accuracy, coding pass rates, and performance velocity.
               </p>
             </div>
             <button
               onClick={handleRetrainReadiness}
               disabled={retraining}
-              className="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 shadow-subtle"
+              className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 shadow-sm"
             >
               <RefreshCw size={13} className={retraining ? 'animate-spin' : ''} />
               {retraining ? 'Retraining Pipeline...' : 'Retrain Readiness Model'}
@@ -581,57 +575,57 @@ export default function TrainerAnalyticsPage() {
 
           {/* Three Tier KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="glass-card p-5 border border-emerald-500/30 bg-emerald-500/5 rounded-2xl">
-              <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Placement Ready</div>
-              <div className="text-3xl font-bold font-display mt-2 text-foreground">
+            <div className="bg-card p-5 border border-emerald-500/30 rounded-xl shadow-sm">
+              <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Placement Ready</div>
+              <div className="text-3xl font-bold font-mono mt-2 text-primary">
                 {readiness?.readiness_summary?.placement_ready_count || 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">High aptitude + strong coding pass rate</div>
+              <div className="text-[11px] text-secondary-text mt-1">High aptitude + strong coding pass rate</div>
             </div>
 
-            <div className="glass-card p-5 border border-amber-500/30 bg-amber-500/5 rounded-2xl">
-              <div className="text-xs font-semibold text-amber-400 uppercase tracking-wider">Developing Candidates</div>
-              <div className="text-3xl font-bold font-display mt-2 text-foreground">
+            <div className="bg-card p-5 border border-amber-500/30 rounded-xl shadow-sm">
+              <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Developing Candidates</div>
+              <div className="text-3xl font-bold font-mono mt-2 text-primary">
                 {readiness?.readiness_summary?.developing_count || 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Solid foundations, requires targeted practice</div>
+              <div className="text-[11px] text-secondary-text mt-1">Solid foundations, requires targeted practice</div>
             </div>
 
-            <div className="glass-card p-5 border border-red-500/30 bg-red-500/5 rounded-2xl">
-              <div className="text-xs font-semibold text-red-400 uppercase tracking-wider">Needs Attention / Improvement</div>
-              <div className="text-3xl font-bold font-display mt-2 text-foreground">
+            <div className="bg-card p-5 border border-red-500/30 rounded-xl shadow-sm">
+              <div className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wider">Needs Attention / Improvement</div>
+              <div className="text-3xl font-bold font-mono mt-2 text-primary">
                 {readiness?.readiness_summary?.needs_improvement_count || 0}
               </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Immediate intervention recommended</div>
+              <div className="text-[11px] text-secondary-text mt-1">Immediate intervention recommended</div>
             </div>
           </div>
 
           {/* Students Readiness Table */}
-          <div className="glass-card rounded-2xl border border-border/60 overflow-hidden">
-            <div className="p-4 border-b border-border/40 font-bold text-sm text-foreground">
+          <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+            <div className="p-4 bg-secondary/70 border-b border-border font-bold text-sm text-primary">
               Candidate Readiness Profiles ({readiness?.students?.length || 0})
             </div>
             {readiness?.students && readiness.students.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-white/5 text-muted-foreground font-semibold uppercase text-[10px] border-b border-border/40">
+                <table className="cf-table">
+                  <thead>
                     <tr>
-                      <th className="p-4">Student</th>
-                      <th className="p-4">Readiness Category</th>
-                      <th className="p-4">Score</th>
-                      <th className="p-4">Key Strengths</th>
-                      <th className="p-4">Focus Areas</th>
-                      <th className="p-4 text-right">Action</th>
+                      <th>Student</th>
+                      <th>Readiness Category</th>
+                      <th>Score</th>
+                      <th>Key Strengths</th>
+                      <th>Focus Areas</th>
+                      <th className="text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/30">
+                  <tbody>
                     {readiness.students.map((st) => (
-                      <tr key={st.student_id} className="hover:bg-white/5 transition">
-                        <td className="p-4 font-semibold text-foreground">
+                      <tr key={st.student_id}>
+                        <td className="font-semibold text-primary">
                           {st.full_name}
-                          <div className="text-[11px] text-muted-foreground font-normal">{st.email}</div>
+                          <div className="text-[11px] text-secondary-text font-normal">{st.email}</div>
                         </td>
-                        <td className="p-4">
+                        <td>
                           <Badge
                             variant={
                               st.readiness_category === 'PLACEMENT_READY'
@@ -644,31 +638,31 @@ export default function TrainerAnalyticsPage() {
                             {st.readiness_category.replace(/_/g, ' ')}
                           </Badge>
                         </td>
-                        <td className="p-4 font-bold text-sm">
+                        <td className="font-bold text-sm text-primary font-mono">
                           {Math.round(st.readiness_score)}%
                         </td>
-                        <td className="p-4">
+                        <td>
                           <div className="space-y-1">
                             {st.contributing_factors?.strengths?.slice(0, 2).map((s: string, idx: number) => (
-                              <div key={idx} className="text-[11px] text-emerald-400 flex items-center gap-1">
+                              <div key={idx} className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                                 • {s}
                               </div>
-                            )) || <span className="text-muted-foreground text-[11px]">—</span>}
+                            )) || <span className="text-muted-text text-[11px]">—</span>}
                           </div>
                         </td>
-                        <td className="p-4">
+                        <td>
                           <div className="space-y-1">
                             {st.contributing_factors?.areas_for_improvement?.slice(0, 2).map((imp: string, idx: number) => (
-                              <div key={idx} className="text-[11px] text-amber-400 flex items-center gap-1">
+                              <div key={idx} className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1">
                                 • {imp}
                               </div>
-                            )) || <span className="text-muted-foreground text-[11px]">—</span>}
+                            )) || <span className="text-muted-text text-[11px]">—</span>}
                           </div>
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="text-right">
                           <button
-                            onClick={() => navigate(`/trainer/students/${st.student_id}`)}
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-forge-400 transition"
+                            onClick={() => navigate(`/trainer/analytics/students/${st.student_id}`)}
+                            className="p-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-primary border border-border transition inline-flex items-center"
                             title="View Full Profile"
                           >
                             <Eye size={14} />
@@ -680,7 +674,7 @@ export default function TrainerAnalyticsPage() {
                 </table>
               </div>
             ) : (
-              <div className="p-8 text-center text-xs text-muted-foreground">
+              <div className="p-8 text-center text-xs text-secondary-text">
                 No readiness records available for this cohort.
               </div>
             )}

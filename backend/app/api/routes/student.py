@@ -18,7 +18,7 @@ from app.models.content import (
 from app.models.test import Test, TestAttempt, TestAnswer, TestQuestion, AttemptStatus, TestStatus, TestType
 from app.models.coding import CodingQuestion, CodeSubmission, SubmissionVerdict
 from app.schemas.content import (
-    SubjectOut, TopicOut, LessonOut, QuestionOut, QuestionOptionOut,
+    SubjectOut, TopicOut, LessonOut, QuestionOut, QuestionOptionOut, PassageOut,
     PracticeSessionRequest, PracticeAnswerSubmit, PracticeAnswerResult,
     TopicProgressOut, QuestionOptionWithAnswer, QuestionWithAnswer,
 )
@@ -87,6 +87,7 @@ async def student_dashboard(
             "total_score": metrics["total_score"],
             "aptitude_score": metrics["aptitude_score"],
             "coding_score": metrics["coding_score"],
+            "verbal_score": metrics.get("verbal_score", 0.0),
             "streak_days": profile.streak_days,
         },
         "recent_tests": [
@@ -160,6 +161,7 @@ async def list_topics(subject_id: int, db: AsyncSession = Depends(get_db)):
             id=t.id,
             subject_id=t.subject_id,
             name=t.name,
+            section=t.section,
             description=t.description,
             order_index=t.order_index,
             total_lessons=lesson_count.scalar() or 0,
@@ -243,6 +245,8 @@ async def generate_adaptive_session(
             QuestionOut(
                 id=q.id,
                 topic_id=q.topic_id,
+                passage_id=q.passage_id,
+                passage=PassageOut(id=q.passage.id, title=q.passage.title, content=q.passage.content) if getattr(q, "passage", None) else None,
                 text=q.text,
                 question_type=q.question_type,
                 difficulty=q.difficulty,
@@ -271,12 +275,12 @@ async def start_practice(
 
     if payload.difficulty:
         query = select(Question).where(Question.topic_id == topic_id).where(Question.difficulty == payload.difficulty)
-        result = await db.execute(query.options(selectinload(Question.options)))
+        result = await db.execute(query.options(selectinload(Question.options), selectinload(Question.passage)))
         questions = result.scalars().all()
         if not questions:
             # Fallback to any difficulty in topic
             query = select(Question).where(Question.topic_id == topic_id)
-            result = await db.execute(query.options(selectinload(Question.options)))
+            result = await db.execute(query.options(selectinload(Question.options), selectinload(Question.passage)))
             questions = result.scalars().all()
         if not questions:
             raise HTTPException(status_code=404, detail="No questions found for this topic")
@@ -315,12 +319,12 @@ async def start_practice(
         if not selected:
             # Fallback to any questions in topic
             query = select(Question).where(Question.topic_id == topic_id)
-            result = await db.execute(query.options(selectinload(Question.options)))
+            result = await db.execute(query.options(selectinload(Question.options), selectinload(Question.passage)))
             all_q = result.scalars().all()
             if not all_q:
                 # Global fallback to any available questions
                 query = select(Question).limit(payload.count)
-                result = await db.execute(query.options(selectinload(Question.options)))
+                result = await db.execute(query.options(selectinload(Question.options), selectinload(Question.passage)))
                 all_q = result.scalars().all()
             if not all_q:
                 raise HTTPException(status_code=404, detail="No questions found")
@@ -337,10 +341,13 @@ async def start_practice(
     for q in selected:
         opts = list(q.options)
         random.shuffle(opts)
+        p_out = PassageOut(id=q.passage.id, title=q.passage.title, content=q.passage.content) if getattr(q, "passage", None) else None
         out.append(
             QuestionOut(
                 id=q.id,
                 topic_id=q.topic_id,
+                passage_id=q.passage_id,
+                passage=p_out,
                 text=q.text,
                 question_type=q.question_type,
                 difficulty=q.difficulty,
@@ -498,50 +505,58 @@ async def start_test(
         selected_qids = []
 
         if test.test_type == TestType.APTITUDE:
-            # Aptitude test: dynamically select 30 questions across Quantitative (12), Logical (10), Verbal (8)
-            # 1 question per topic across all 30 Aptitude topics for maximum curriculum coverage
-            topics_res = await db.execute(
-                select(Topic)
-                .where(Topic.subject_id.in_([1, 2, 3]))
-                .order_by(Topic.subject_id, Topic.order_index)
-            )
-            apt_topics = topics_res.scalars().all()
-
-            # Balanced difficulty cycle across the 30 questions
+            # Aptitude test: dynamically select 30 questions balanced across Quantitative (10), Logical (10), Verbal (10)
+            # Fetch topics per subject
+            subj_res = await db.execute(select(Subject).where(Subject.category == "APTITUDE"))
+            apt_subjs = subj_res.scalars().all()
+            
             diff_cycle = [
                 DifficultyLevel.EASY, DifficultyLevel.MEDIUM, DifficultyLevel.MEDIUM,
                 DifficultyLevel.HARD, DifficultyLevel.EASY, DifficultyLevel.MEDIUM
             ]
 
-            for idx, top in enumerate(apt_topics):
-                target_diff = diff_cycle[idx % len(diff_cycle)]
-                tq_res = await db.execute(
-                    select(Question).where(Question.topic_id == top.id)
+            for s in apt_subjs:
+                topics_res = await db.execute(
+                    select(Topic)
+                    .where(Topic.subject_id == s.id)
+                    .order_by(Topic.order_index)
                 )
-                top_questions = tq_res.scalars().all()
-                if not top_questions:
-                    continue
+                subj_topics = topics_res.scalars().all()
+                random.shuffle(subj_topics)
+                quota = 10
+                chosen_for_subj = 0
+                for idx, top in enumerate(subj_topics):
+                    if chosen_for_subj >= quota:
+                        break
+                    target_diff = diff_cycle[idx % len(diff_cycle)]
+                    tq_res = await db.execute(
+                        select(Question).where(Question.topic_id == top.id)
+                    )
+                    top_questions = tq_res.scalars().all()
+                    if not top_questions:
+                        continue
 
-                unseen = [q for q in top_questions if q.id not in seen_test_qids]
-                candidate = None
-                if unseen:
-                    matching = [q for q in unseen if q.difficulty == target_diff]
-                    candidate = random.choice(matching) if matching else random.choice(unseen)
-                else:
-                    # Pool exhausted for this topic for this student: fallback to any question
-                    matching = [q for q in top_questions if q.difficulty == target_diff]
-                    candidate = random.choice(matching) if matching else random.choice(top_questions)
+                    unseen = [q for q in top_questions if q.id not in seen_test_qids]
+                    candidate = None
+                    if unseen:
+                        matching = [q for q in unseen if q.difficulty == target_diff]
+                        candidate = random.choice(matching) if matching else random.choice(unseen)
+                    else:
+                        matching = [q for q in top_questions if q.difficulty == target_diff]
+                        candidate = random.choice(matching) if matching else random.choice(top_questions)
 
-                if candidate:
-                    selected_qids.append(candidate.id)
-                    seen_test_qids.add(candidate.id)
+                    if candidate:
+                        selected_qids.append(candidate.id)
+                        seen_test_qids.add(candidate.id)
+                        chosen_for_subj += 1
 
-            # Ensure 30 questions in case of missing topic
+            # Ensure 30 questions in case a subject had fewer than 10 topics with questions
             if len(selected_qids) < 30:
                 fill_res = await db.execute(
                     select(Question.id)
                     .join(Topic, Question.topic_id == Topic.id)
-                    .where(Topic.subject_id.in_([1, 2, 3]))
+                    .join(Subject, Topic.subject_id == Subject.id)
+                    .where(Subject.category == "APTITUDE")
                     .where(Question.id.notin_(selected_qids))
                 )
                 fill_ids = fill_res.scalars().all()
@@ -575,7 +590,7 @@ async def start_test(
     q_result = await db.execute(
         select(Question)
         .where(Question.id.in_(order_ids))
-        .options(selectinload(Question.options))
+        .options(selectinload(Question.options), selectinload(Question.passage))
     )
     q_map = {q.id: q for q in q_result.scalars().all()}
 
@@ -588,12 +603,15 @@ async def start_test(
             rng = random.Random(attempt.id * 1000 + q.id)
             opts = list(q.options)
             rng.shuffle(opts)
+            p_data = {"id": q.passage.id, "title": q.passage.title, "content": q.passage.content} if getattr(q, "passage", None) else None
             questions_out.append({
                 "id": q.id,
                 "text": q.text,
                 "question_type": q.question_type.value,
                 "difficulty": q.difficulty.value,
                 "points": q.points,
+                "passage_id": q.passage_id,
+                "passage": p_data,
                 "options": [{"id": o.id, "text": o.text, "order_index": idx} for idx, o in enumerate(opts)],
             })
             await AdaptiveEngine.record_question_exposure(db, profile.id, q.id)

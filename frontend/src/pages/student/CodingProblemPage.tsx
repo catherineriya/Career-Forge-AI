@@ -172,10 +172,10 @@ export default function CodingProblemPage() {
   return (
     <div className="space-y-4 pb-10">
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between gap-4 pb-2 border-b border-slate-800">
+      <div className="flex items-center justify-between gap-4 pb-2 border-b border-border">
         <button
           onClick={() => navigate('/student/coding')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-text hover:text-primary transition-colors"
         >
           <ArrowLeft size={15} />
           Back to Problems
@@ -193,7 +193,7 @@ export default function CodingProblemPage() {
           >
             {question.difficulty}
           </Badge>
-          <span className="text-xs font-semibold text-slate-300 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+          <span className="text-xs font-semibold text-primary px-2 py-0.5 rounded bg-secondary border border-border">
             {question.marks} Marks
           </span>
         </div>
@@ -202,10 +202,10 @@ export default function CodingProblemPage() {
       {/* Main Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT PANE: Problem Description */}
-        <div className="lg:col-span-5 space-y-4 bg-slate-900 p-5 sm:p-6 rounded-xl border border-slate-800 max-h-[82vh] overflow-y-auto shadow-subtle">
+        <div className="lg:col-span-5 space-y-4 bg-card p-5 sm:p-6 rounded-xl border border-border max-h-[82vh] overflow-y-auto shadow-sm">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white font-display">{question.title}</h1>
-            <div className="flex items-center gap-2 mt-1 text-xs text-slate-400">
+            <h1 className="text-xl sm:text-2xl font-bold text-primary">{question.title}</h1>
+            <div className="flex items-center gap-2 mt-1 text-xs text-secondary-text">
               <span>{question.topic_name || 'Programming'}</span>
               <span>•</span>
               <span>Time Limit: {question.time_limit_ms}ms</span>
@@ -214,56 +214,56 @@ export default function CodingProblemPage() {
             </div>
           </div>
 
-          <div className="space-y-4 text-xs text-slate-300 leading-relaxed border-t border-slate-800 pt-4">
+          <div className="space-y-4 text-xs text-primary leading-relaxed border-t border-border pt-4">
             <div>
-              <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-1.5">
+              <h3 className="font-semibold text-secondary-text uppercase tracking-wider text-[11px] mb-1.5">
                 Problem Statement
               </h3>
-              <p className="whitespace-pre-line leading-relaxed text-slate-400">
+              <p className="whitespace-pre-line leading-relaxed text-secondary-text">
                 {question.problem_statement}
               </p>
             </div>
 
             {question.input_format && (
               <div>
-                <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+                <h3 className="font-semibold text-secondary-text uppercase tracking-wider text-[11px] mb-1">
                   Input Format
                 </h3>
-                <p className="whitespace-pre-line text-slate-400">{question.input_format}</p>
+                <p className="whitespace-pre-line text-secondary-text">{question.input_format}</p>
               </div>
             )}
 
             {question.output_format && (
               <div>
-                <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+                <h3 className="font-semibold text-secondary-text uppercase tracking-wider text-[11px] mb-1">
                   Output Format
                 </h3>
-                <p className="whitespace-pre-line text-slate-400">{question.output_format}</p>
+                <p className="whitespace-pre-line text-secondary-text">{question.output_format}</p>
               </div>
             )}
 
             {question.examples && question.examples.length > 0 && (
               <div className="space-y-3 pt-2">
-                <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px]">
+                <h3 className="font-semibold text-secondary-text uppercase tracking-wider text-[11px]">
                   Sample Examples
                 </h3>
                 {question.examples.map((ex, idx) => (
-                  <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
-                    <div className="text-[11px] font-semibold text-teal-400">Example {idx + 1}:</div>
+                  <div key={idx} className="p-3 rounded-lg bg-secondary border border-border space-y-2">
+                    <div className="text-[11px] font-semibold text-accent">Example {idx + 1}:</div>
                     <div>
-                      <span className="text-slate-500 text-[10px] uppercase font-bold">Input:</span>
-                      <pre className="font-mono text-xs text-slate-200 mt-0.5 bg-slate-900 p-2 rounded border border-slate-800/80 overflow-x-auto">
+                      <span className="text-muted-text text-[10px] uppercase font-bold">Input:</span>
+                      <pre className="font-mono text-xs text-primary mt-0.5 bg-card p-2 rounded border border-border overflow-x-auto">
                         {ex.input}
                       </pre>
                     </div>
                     <div>
-                      <span className="text-slate-500 text-[10px] uppercase font-bold">Output:</span>
-                      <pre className="font-mono text-xs text-emerald-300 mt-0.5 bg-slate-900 p-2 rounded border border-slate-800/80 overflow-x-auto">
+                      <span className="text-muted-text text-[10px] uppercase font-bold">Output:</span>
+                      <pre className="font-mono text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 bg-card p-2 rounded border border-border overflow-x-auto">
                         {ex.output}
                       </pre>
                     </div>
                     {ex.explanation && (
-                      <div className="text-slate-400 text-[11px] italic pt-1">
+                      <div className="text-secondary-text text-[11px] italic pt-1">
                         Explanation: {ex.explanation}
                       </div>
                     )}
@@ -274,10 +274,10 @@ export default function CodingProblemPage() {
 
             {question.constraints && (
               <div className="pt-2">
-                <h3 className="font-semibold text-slate-200 uppercase tracking-wider text-[11px] mb-1">
+                <h3 className="font-semibold text-secondary-text uppercase tracking-wider text-[11px] mb-1">
                   Constraints
                 </h3>
-                <pre className="font-mono text-[11px] text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800 whitespace-pre-line">
+                <pre className="font-mono text-[11px] text-secondary-text bg-secondary p-2.5 rounded-lg border border-border whitespace-pre-line">
                   {question.constraints}
                 </pre>
               </div>
@@ -287,19 +287,19 @@ export default function CodingProblemPage() {
 
         {/* RIGHT PANE: Monaco Code Editor & Execution Panel */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-subtle">
+          <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
             {/* Editor Toolbar */}
-            <div className="p-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-4">
+            <div className="p-3 bg-secondary/80 border-b border-border flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <FileCode size={15} className="text-teal-400" />
-                <span className="text-xs font-semibold text-white">Solution Editor</span>
+                <FileCode size={15} className="text-accent" />
+                <span className="text-xs font-semibold text-primary">Solution Editor</span>
               </div>
 
               <div className="flex items-center gap-2.5">
                 <select
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:border-teal-500"
+                  className="px-2.5 py-1 rounded-md bg-card border border-border text-xs font-medium text-primary focus:outline-none focus:border-accent"
                 >
                   <option value="python">Python 3</option>
                   <option value="javascript">JavaScript (Node.js)</option>
@@ -310,7 +310,7 @@ export default function CodingProblemPage() {
                 <button
                   onClick={() => setCode(STARTER_TEMPLATES[language] || '')}
                   title="Reset starter template"
-                  className="p-1.5 text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors"
+                  className="p-1.5 text-secondary-text hover:text-primary rounded hover:bg-secondary transition-colors"
                 >
                   <RotateCcw size={13} />
                 </button>
@@ -318,7 +318,7 @@ export default function CodingProblemPage() {
             </div>
 
             {/* Monaco Editor Container */}
-            <div className="h-[430px] border-b border-slate-800">
+            <div className="h-[430px] border-b border-border">
               <Editor
                 height="100%"
                 language={language === 'cpp' ? 'cpp' : language === 'javascript' ? 'javascript' : language === 'java' ? 'java' : 'python'}
@@ -339,9 +339,9 @@ export default function CodingProblemPage() {
             </div>
 
             {/* Run / Submit Action Bar */}
-            <div className="p-3 bg-slate-950/60 flex items-center justify-between gap-4">
-              <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                <Cpu size={13} className="text-teal-400" />
+            <div className="p-3 bg-secondary/60 flex items-center justify-between gap-4">
+              <div className="text-[11px] text-muted-text flex items-center gap-1.5">
+                <Cpu size={13} className="text-accent" />
                 Judge0 Isolated Sandbox
               </div>
 
@@ -349,7 +349,7 @@ export default function CodingProblemPage() {
                 <button
                   onClick={handleRunCode}
                   disabled={isRunning || isSubmitting}
-                  className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-primary font-semibold text-xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {isRunning ? <LoadingSpinner size="sm" /> : <Play size={13} />}
                   Run Tests
@@ -358,7 +358,7 @@ export default function CodingProblemPage() {
                 <button
                   onClick={handleSubmitCode}
                   disabled={isRunning || isSubmitting}
-                  className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm disabled:opacity-50"
                 >
                   {isSubmitting ? <LoadingSpinner size="sm" /> : <Send size={13} />}
                   Submit Solution
@@ -377,27 +377,27 @@ export default function CodingProblemPage() {
             const errOut = submissionResult ? null : runResult?.stderr;
 
             return (
-              <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden shadow-subtle">
-                <div className="p-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-4">
+              <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
+                <div className="p-3 bg-secondary/80 border-b border-border flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                         activeResult.verdict === 'ACCEPTED'
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                           : activeResult.verdict === 'WRONG_ANSWER'
-                          ? 'bg-red-500/10 text-red-400 border border-red-500/30'
-                          : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                          ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-500/30'
+                          : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-500/30'
                       }`}
                     >
                       {activeResult.verdict.replace(/_/g, ' ')}
                     </span>
 
-                    <span className="text-xs text-slate-400">
-                      Passed: <strong className="text-white">{passedCount} / {totalCount}</strong> test cases
+                    <span className="text-xs text-secondary-text">
+                      Passed: <strong className="text-primary">{passedCount} / {totalCount}</strong> test cases
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-3 text-[11px] text-secondary-text">
                     <span className="flex items-center gap-1">
                       <Clock size={11} /> {timeMs} ms
                     </span>
@@ -409,21 +409,21 @@ export default function CodingProblemPage() {
 
                 {/* Sub-Tabs: Test Cases vs Compiler Output */}
                 <div className="p-4 space-y-3">
-                  <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
+                  <div className="flex items-center gap-2 border-b border-border pb-2">
                     {testResultsList.map((tc, idx) => (
                       <button
                         key={tc.test_case_id}
                         onClick={() => setSelectedCaseIndex(idx)}
                         className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors ${
                           selectedCaseIndex === idx
-                            ? 'bg-slate-800 text-white border border-slate-700'
-                            : 'text-slate-400 hover:text-slate-200'
+                            ? 'bg-secondary text-primary border border-border font-semibold'
+                            : 'text-secondary-text hover:text-primary'
                         }`}
                       >
                         {tc.passed ? (
-                          <CheckCircle2 size={13} className="text-emerald-400" />
+                          <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <XCircle size={13} className="text-red-400" />
+                          <XCircle size={13} className="text-red-600 dark:text-red-400" />
                         )}
                         <span>Case {idx + 1} {tc.is_sample ? '(Sample)' : '(Hidden)'}</span>
                       </button>
@@ -432,7 +432,7 @@ export default function CodingProblemPage() {
                     {(compileOut || errOut) && (
                       <button
                         onClick={() => setActiveOutputTab('console')}
-                        className="px-2.5 py-1 rounded text-xs font-medium text-amber-400 hover:bg-amber-500/10 flex items-center gap-1.5 transition-colors ml-auto"
+                        className="px-2.5 py-1 rounded text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 flex items-center gap-1.5 transition-colors ml-auto"
                       >
                         <Terminal size={12} />
                         Compiler Logs
@@ -446,38 +446,38 @@ export default function CodingProblemPage() {
                       {currentCase.is_sample ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">
+                            <div className="text-[10px] uppercase font-bold text-muted-text mb-1">
                               Input:
                             </div>
-                            <pre className="font-mono bg-slate-950 p-2.5 rounded border border-slate-800 text-slate-200 overflow-x-auto">
+                            <pre className="font-mono bg-secondary p-2.5 rounded border border-border text-primary overflow-x-auto">
                               {currentCase.input}
                             </pre>
                           </div>
                           <div>
-                            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">
+                            <div className="text-[10px] uppercase font-bold text-muted-text mb-1">
                               Expected Output:
                             </div>
-                            <pre className="font-mono bg-slate-950 p-2.5 rounded border border-slate-800 text-emerald-400 overflow-x-auto">
+                            <pre className="font-mono bg-secondary p-2.5 rounded border border-border text-emerald-600 dark:text-emerald-400 overflow-x-auto">
                               {currentCase.expected_output}
                             </pre>
                           </div>
                           <div className="sm:col-span-2">
-                            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">
+                            <div className="text-[10px] uppercase font-bold text-muted-text mb-1">
                               Your Output:
                             </div>
-                            <pre className="font-mono bg-slate-950 p-2.5 rounded border border-slate-800 text-slate-200 overflow-x-auto">
+                            <pre className="font-mono bg-secondary p-2.5 rounded border border-border text-primary overflow-x-auto">
                               {currentCase.stdout || '(no output)'}
                             </pre>
                           </div>
                         </div>
                       ) : (
-                        <div className="p-3.5 rounded bg-slate-950 border border-slate-800 text-center">
-                          <div className="font-semibold text-xs text-white mb-0.5">
+                        <div className="p-3.5 rounded bg-secondary border border-border text-center">
+                          <div className="font-semibold text-xs text-primary mb-0.5">
                             Hidden Test Case
                           </div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[11px] text-secondary-text">
                             Hidden test case evaluated against your submission. Status:{' '}
-                            <strong className="text-white">{currentCase.status}</strong> ({currentCase.runtime_ms}ms)
+                            <strong className="text-primary">{currentCase.status}</strong> ({currentCase.runtime_ms}ms)
                           </p>
                         </div>
                       )}
@@ -486,9 +486,9 @@ export default function CodingProblemPage() {
 
                   {/* Compiler / Error Console */}
                   {activeOutputTab === 'console' && (
-                    <div className="p-3 bg-red-950/20 border border-red-500/30 rounded space-y-1">
-                      <div className="text-[11px] font-bold text-red-400">Compilation / Runtime Traceback:</div>
-                      <pre className="font-mono text-xs text-red-200 whitespace-pre-wrap">
+                    <div className="p-3 bg-red-50 dark:bg-red-950/20 border border-red-500/30 rounded space-y-1">
+                      <div className="text-[11px] font-bold text-red-600 dark:text-red-400">Compilation / Runtime Traceback:</div>
+                      <pre className="font-mono text-xs text-red-700 dark:text-red-200 whitespace-pre-wrap">
                         {compileOut || errOut || 'No compile errors.'}
                       </pre>
                     </div>

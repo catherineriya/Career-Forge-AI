@@ -61,7 +61,7 @@ export default function BatchesPage() {
         action={
           <button
             onClick={() => setShowModal(true)}
-            className="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-subtle"
+            className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm"
           >
             <Plus size={15} /> Create Batch
           </button>
@@ -69,10 +69,10 @@ export default function BatchesPage() {
       />
 
       {batches.length === 0 ? (
-        <div className="text-center py-16 bg-slate-900 border border-dashed border-slate-800 rounded-xl">
-          <Users size={36} className="text-slate-600 mx-auto mb-2" />
-          <h3 className="text-sm font-semibold text-slate-200">No batches found</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+        <div className="text-center py-16 bg-card border border-dashed border-border rounded-xl">
+          <Users size={36} className="text-muted-text mx-auto mb-2" />
+          <h3 className="text-sm font-semibold text-primary">No batches found</h3>
+          <p className="text-xs text-secondary-text mt-1 max-w-sm mx-auto">
             Create your first student cohort to group students and schedule tests.
           </p>
         </div>
@@ -81,12 +81,12 @@ export default function BatchesPage() {
           {batches.map((b) => (
             <div
               key={b.id}
-              className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl p-5 space-y-3.5 shadow-subtle transition-colors"
+              className="bg-card border border-border hover:border-accent/40 rounded-xl p-5 space-y-3.5 shadow-sm transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white">{b.name}</h3>
-                  <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-primary">{b.name}</h3>
+                  <div className="text-xs text-secondary-text mt-0.5 flex items-center gap-1.5">
                     <Building2 size={13} />
                     <span>Campus Placement Cohort</span>
                   </div>
@@ -97,17 +97,17 @@ export default function BatchesPage() {
               </div>
 
               {b.description && (
-                <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                <p className="text-xs text-secondary-text leading-relaxed line-clamp-2">
                   {b.description}
                 </p>
               )}
 
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+              <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-secondary-text">
                 <span className="flex items-center gap-1.5">
                   <Calendar size={13} />
                   <span>Created {new Date(b.created_at).toLocaleDateString()}</span>
                 </span>
-                <span className="font-semibold text-slate-300">Cohort #{b.id}</span>
+                <span className="font-semibold text-primary">Cohort #{b.id}</span>
               </div>
             </div>
           ))}
@@ -116,13 +116,13 @@ export default function BatchesPage() {
 
       {/* Create Batch Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 max-w-md w-full rounded-xl p-6 space-y-4 shadow-elevated">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="font-bold text-sm text-white">Create New Placement Batch</h3>
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-card border border-border max-w-md w-full rounded-xl p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
+              <h3 className="font-bold text-sm text-primary">Create New Placement Batch</h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="p-1 rounded text-slate-400 hover:text-white"
+                className="p-1 rounded text-secondary-text hover:text-primary"
               >
                 <X size={16} />
               </button>
@@ -130,7 +130,7 @@ export default function BatchesPage() {
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs">
               <div>
-                <label className="font-semibold text-slate-300 block mb-1">
+                <label className="font-semibold text-primary block mb-1">
                   Batch Name *
                 </label>
                 <input
@@ -139,12 +139,12 @@ export default function BatchesPage() {
                   placeholder="e.g. 2026 CS Placement Alpha"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-primary placeholder:text-muted-text focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-slate-300 block mb-1">
+                <label className="font-semibold text-primary block mb-1">
                   Description
                 </label>
                 <textarea
@@ -152,22 +152,22 @@ export default function BatchesPage() {
                   placeholder="Target companies, tier, preparation goals..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-500 resize-none"
+                  className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-primary placeholder:text-muted-text focus:outline-none focus:border-accent resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                  className="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-primary border border-border transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-4 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold transition-colors disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold transition-colors disabled:opacity-50 shadow-sm"
                 >
                   {creating ? 'Creating…' : 'Create Batch'}
                 </button>

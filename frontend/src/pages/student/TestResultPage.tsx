@@ -102,32 +102,32 @@ export default function TestResultPage() {
     switch (verdict) {
       case 'ACCEPTED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={13} /> Accepted
           </span>
         );
       case 'WRONG_ANSWER':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-500/30">
             <XCircle size={13} /> Wrong Answer
           </span>
         );
       case 'TIME_LIMIT_EXCEEDED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-500/30">
             <Clock size={13} /> Time Limit Exceeded
           </span>
         );
       case 'COMPILATION_ERROR':
       case 'RUNTIME_ERROR':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/30">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-500/30">
             <AlertTriangle size={13} /> {verdict === 'COMPILATION_ERROR' ? 'Compilation Error' : 'Runtime Error'}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold bg-secondary text-secondary-text border border-border">
             <HelpCircle size={13} /> Not Attempted
           </span>
         );
@@ -137,27 +137,27 @@ export default function TestResultPage() {
   const getDifficultyBadge = (difficulty?: string) => {
     const diff = (difficulty || 'MEDIUM').toUpperCase();
     if (diff === 'EASY') {
-      return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">EASY</span>;
+      return <Badge variant="success">EASY</Badge>;
     }
     if (diff === 'HARD') {
-      return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">HARD</span>;
+      return <Badge variant="error">HARD</Badge>;
     }
-    return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">MEDIUM</span>;
+    return <Badge variant="warning">MEDIUM</Badge>;
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-2">
       {/* Scorecard Hero Banner */}
       <div
-        className={`p-6 sm:p-8 rounded-xl border bg-slate-900 text-center space-y-5 shadow-subtle ${
-          isPassed ? 'border-emerald-500/40' : 'border-slate-800'
+        className={`p-6 sm:p-8 rounded-xl border bg-card text-center space-y-5 shadow-sm ${
+          isPassed ? 'border-emerald-500/40' : 'border-border'
         }`}
       >
         <div
           className={`w-14 h-14 rounded-xl mx-auto flex items-center justify-center border ${
             isPassed
-              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-              : 'bg-slate-800 border-slate-700 text-slate-300'
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
+              : 'bg-secondary border-border text-secondary-text'
           }`}
         >
           {isPassed ? <Trophy size={28} /> : <Award size={28} />}
@@ -167,31 +167,31 @@ export default function TestResultPage() {
           <Badge variant={isPassed ? 'success' : 'error'}>
             {isPassed ? 'ASSESSMENT PASSED' : 'BENCHMARK NOT MET'}
           </Badge>
-          <h1 className="text-xl sm:text-2xl font-bold text-white mt-2 font-display">{data.test_title}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-primary mt-2">{data.test_title}</h1>
+          <p className="text-xs text-secondary-text mt-0.5">
             Submitted on {new Date(data.submitted_at).toLocaleString()}
           </p>
         </div>
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto">
-          <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Score</div>
-            <div className="text-xl font-bold text-white mt-0.5">
-              {Number(data.score).toFixed(1)} <span className="text-xs text-slate-500">/ {data.max_score}</span>
+          <div className="bg-secondary p-3.5 rounded-lg border border-border">
+            <div className="text-[10px] text-muted-text uppercase font-semibold">Score</div>
+            <div className="text-xl font-bold text-primary mt-0.5">
+              {Number(data.score).toFixed(1)} <span className="text-xs text-secondary-text">/ {data.max_score}</span>
             </div>
           </div>
 
-          <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Percentage</div>
-            <div className={`text-xl font-bold mt-0.5 ${isPassed ? 'text-emerald-400' : 'text-red-400'}`}>
+          <div className="bg-secondary p-3.5 rounded-lg border border-border">
+            <div className="text-[10px] text-muted-text uppercase font-semibold">Percentage</div>
+            <div className={`text-xl font-bold mt-0.5 ${isPassed ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
               {pct}%
             </div>
           </div>
 
-          <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Accuracy</div>
-            <div className="text-xl font-bold text-teal-400 mt-0.5">
+          <div className="bg-secondary p-3.5 rounded-lg border border-border">
+            <div className="text-[10px] text-muted-text uppercase font-semibold">Accuracy</div>
+            <div className="text-xl font-bold text-accent mt-0.5">
               {data.total_questions > 0
                 ? Math.round((data.correct_answers / data.total_questions) * 100)
                 : 0}
@@ -199,11 +199,11 @@ export default function TestResultPage() {
             </div>
           </div>
 
-          <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+          <div className="bg-secondary p-3.5 rounded-lg border border-border">
+            <div className="text-[10px] text-muted-text uppercase font-semibold">
               {isCoding ? 'Solved' : 'Correct'}
             </div>
-            <div className="text-xl font-bold text-emerald-400 mt-0.5">
+            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
               {data.correct_answers} / {data.total_questions}
             </div>
           </div>
@@ -213,13 +213,13 @@ export default function TestResultPage() {
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <Link
             to="/student/dashboard"
-            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors"
+            className="px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-xs font-semibold text-primary transition-colors"
           >
             Back to Dashboard
           </Link>
           <Link
             to="/student/tests"
-            className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle"
+            className="px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
           >
             Explore More Tests <ArrowRight size={13} />
           </Link>
@@ -228,11 +228,11 @@ export default function TestResultPage() {
 
       {/* Question Detailed Review */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-          <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+        <div className="flex items-center justify-between pb-2 border-b border-border">
+          <h2 className="text-sm font-bold text-primary uppercase tracking-wider">
             {isCoding ? 'Coding Problem Review' : 'Question Breakdown'}
           </h2>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-secondary-text">
             {data.correct_answers} {isCoding ? 'solved' : 'correct'} of {data.total_questions} problems
           </span>
         </div>
@@ -243,14 +243,14 @@ export default function TestResultPage() {
               return (
                 <div
                   key={q.question_id}
-                  className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-subtle"
+                  className="bg-card border border-border rounded-xl p-5 space-y-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-mono font-bold text-slate-300">
+                      <span className="w-6 h-6 rounded bg-secondary border border-border flex items-center justify-center text-xs font-mono font-bold text-primary">
                         {idx + 1}
                       </span>
-                      <h3 className="text-sm font-bold text-white">
+                      <h3 className="text-sm font-bold text-primary">
                         {q.title || `Problem ${idx + 1}`}
                       </h3>
                       {getDifficultyBadge(q.difficulty)}
@@ -258,37 +258,37 @@ export default function TestResultPage() {
 
                     <div className="flex items-center gap-2.5">
                       {getVerdictBadge(q.verdict)}
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-secondary border border-border text-primary">
                         {Number(q.marks_awarded || 0).toFixed(1)} / {Number(q.points || 5).toFixed(1)} pts
                       </span>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <div className="text-[10px] font-semibold text-muted-text uppercase tracking-wider">
                       Problem Description
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-wrap leading-relaxed">
+                    <p className="text-xs sm:text-sm text-primary whitespace-pre-wrap leading-relaxed">
                       {q.text}
                     </p>
                   </div>
 
                   {q.constraints && (
-                    <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
-                      <div className="text-[10px] font-semibold text-slate-500 uppercase">Constraints</div>
-                      <p className="text-xs font-mono text-slate-400 mt-0.5">{q.constraints}</p>
+                    <div className="p-2.5 rounded-lg bg-secondary border border-border text-xs">
+                      <div className="text-[10px] font-semibold text-muted-text uppercase">Constraints</div>
+                      <p className="text-xs font-mono text-secondary-text mt-0.5">{q.constraints}</p>
                     </div>
                   )}
 
                   {q.verdict !== 'NOT_ATTEMPTED' && (
-                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
-                      <span className="text-slate-400">
+                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-secondary border border-border text-xs">
+                      <span className="text-secondary-text">
                         Test Cases Evaluation:{' '}
-                        <strong className="text-white">
+                        <strong className="text-primary">
                           {q.test_cases_passed || 0} / {q.test_cases_total || 0} passed
                         </strong>
                       </span>
-                      <div className="w-32 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="w-32 h-1.5 rounded-full bg-border overflow-hidden">
                         <div
                           className={`h-full rounded-full ${q.is_correct ? 'bg-emerald-500' : 'bg-red-500'}`}
                           style={{
@@ -305,11 +305,11 @@ export default function TestResultPage() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-                        <Code2 size={13} className="text-teal-400" />
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary-text">
+                        <Code2 size={13} className="text-accent" />
                         <span>Submitted Solution</span>
                         {q.language && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-secondary text-primary font-mono border border-border">
                             {q.language}
                           </span>
                         )}
@@ -319,11 +319,11 @@ export default function TestResultPage() {
                         <button
                           type="button"
                           onClick={() => handleCopyCode(q.question_id, q.source_code || '')}
-                          className="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 transition-colors"
+                          className="text-[11px] text-secondary-text hover:text-primary flex items-center gap-1 px-2 py-0.5 rounded bg-secondary border border-border transition-colors"
                         >
                           {copiedId === q.question_id ? (
                             <>
-                              <Check size={12} className="text-emerald-400" /> Copied
+                              <Check size={12} className="text-emerald-500" /> Copied
                             </>
                           ) : (
                             <>
@@ -335,11 +335,11 @@ export default function TestResultPage() {
                     </div>
 
                     {q.source_code ? (
-                      <pre className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-400/90 overflow-x-auto leading-relaxed max-h-72">
+                      <pre className="p-3.5 rounded-lg bg-secondary/80 border border-border text-xs font-mono text-primary overflow-x-auto leading-relaxed max-h-72">
                         <code>{q.source_code}</code>
                       </pre>
                     ) : (
-                      <div className="p-3 rounded-lg bg-slate-950 border border-dashed border-slate-800 text-xs text-slate-500 flex items-center gap-2">
+                      <div className="p-3 rounded-lg bg-secondary/40 border border-dashed border-border text-xs text-muted-text flex items-center gap-2">
                         <FileCode size={15} />
                         No code was submitted for this problem.
                       </div>
@@ -347,11 +347,11 @@ export default function TestResultPage() {
                   </div>
 
                   {q.explanation && (
-                    <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs space-y-1">
-                      <div className="font-semibold text-teal-400 flex items-center gap-1">
+                    <div className="p-3 rounded-lg bg-secondary/60 border border-border text-xs space-y-1">
+                      <div className="font-semibold text-accent flex items-center gap-1">
                         <Sparkles size={13} /> Explanation
                       </div>
-                      <p className="text-slate-300 leading-relaxed">{q.explanation}</p>
+                      <p className="text-primary leading-relaxed">{q.explanation}</p>
                     </div>
                   )}
                 </div>
@@ -362,32 +362,32 @@ export default function TestResultPage() {
             return (
               <div
                 key={q.question_id}
-                className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3.5 shadow-subtle"
+                className="bg-card border border-border rounded-xl p-5 space-y-3.5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded bg-slate-800 flex items-center justify-center text-xs font-mono font-bold text-slate-400">
+                    <span className="w-5 h-5 rounded bg-secondary border border-border flex items-center justify-center text-xs font-mono font-bold text-secondary-text">
                       {idx + 1}
                     </span>
-                    <span className="text-xs font-medium text-slate-400">
+                    <span className="text-xs font-medium text-secondary-text">
                       Worth {q.points} {q.points === 1 ? 'mark' : 'marks'}
                     </span>
                   </div>
 
                   <div>
                     {q.is_correct ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 size={14} /> Correct (+{q.marks_awarded})
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-400">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400">
                         <XCircle size={14} /> Incorrect (0)
                       </span>
                     )}
                   </div>
                 </div>
 
-                <p className="text-xs sm:text-sm font-semibold text-white leading-relaxed">{q.text}</p>
+                <p className="text-xs sm:text-sm font-semibold text-primary leading-relaxed">{q.text}</p>
 
                 <div className="space-y-1.5 pt-1">
                   {q.options.map((opt, optIdx) => {
@@ -395,11 +395,11 @@ export default function TestResultPage() {
                     const isCorrect = q.correct_option_id === opt.id;
                     const letter = String.fromCharCode(65 + optIdx);
 
-                    let style = 'bg-slate-950 border-slate-800 text-slate-400';
+                    let style = 'bg-secondary/40 border-border text-secondary-text';
                     if (isCorrect) {
-                      style = 'bg-emerald-950/40 border-emerald-500/80 text-emerald-200 font-semibold ring-1 ring-emerald-500/30';
+                      style = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/80 text-emerald-900 dark:text-emerald-200 font-semibold ring-1 ring-emerald-500/30';
                     } else if (isSelected && !q.is_correct) {
-                      style = 'bg-red-950/40 border-red-500/80 text-red-200 font-semibold ring-1 ring-red-500/30';
+                      style = 'bg-red-50 dark:bg-red-950/40 border-red-500/80 text-red-900 dark:text-red-200 font-semibold ring-1 ring-red-500/30';
                     }
 
                     return (
@@ -408,19 +408,19 @@ export default function TestResultPage() {
                         className={`p-2.5 rounded-lg border text-xs flex items-center justify-between gap-2.5 ${style}`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="w-5 h-5 rounded flex items-center justify-center font-mono font-bold text-[10px] bg-slate-800 text-slate-300">
+                          <span className="w-5 h-5 rounded flex items-center justify-center font-mono font-bold text-[10px] bg-secondary text-primary border border-border">
                             {letter}
                           </span>
                           <span>{opt.text}</span>
                         </div>
 
                         {isCorrect && (
-                          <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                             <CheckCircle2 size={12} /> Correct
                           </span>
                         )}
                         {isSelected && !isCorrect && (
-                          <span className="text-[11px] font-semibold text-red-400 flex items-center gap-1">
+                          <span className="text-[11px] font-semibold text-red-600 dark:text-red-400 flex items-center gap-1">
                             <XCircle size={12} /> Your Choice
                           </span>
                         )}
@@ -430,8 +430,8 @@ export default function TestResultPage() {
                 </div>
 
                 {q.explanation && (
-                  <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-400 leading-relaxed">
-                    <strong className="text-slate-200">Explanation: </strong>
+                  <div className="p-3 rounded-lg bg-secondary/60 border border-border text-xs text-secondary-text leading-relaxed">
+                    <strong className="text-primary">Explanation: </strong>
                     {q.explanation}
                   </div>
                 )}
@@ -447,9 +447,9 @@ export default function TestResultPage() {
                         )}`
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-soft hover:bg-accent/20 text-accent border border-accent/30 text-xs font-medium transition-colors"
                   >
-                    <Sparkles size={13} className="text-teal-400" />
+                    <Sparkles size={13} className="text-accent" />
                     <span>
                       {q.is_correct
                         ? 'Deepen Concept with AI Coach'

@@ -12,19 +12,19 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, action, breadcrumb, className }: PageHeaderProps) {
   return (
-    <div className={cn('flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-border/70', className)}>
+    <div className={cn('flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 pb-4 border-b border-border', className)}>
       <div>
         {breadcrumb && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5 font-medium">
-            <span>Workspace</span>
-            <ChevronRight size={12} className="text-slate-600" />
-            <span className="text-slate-300">{breadcrumb}</span>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1 font-medium">
+            <span>Portal</span>
+            <ChevronRight size={11} className="text-muted-foreground/60" />
+            <span className="text-foreground-secondary">{breadcrumb}</span>
           </div>
         )}
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-        {subtitle && <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-xs sm:text-sm text-foreground-secondary max-w-2xl leading-relaxed">{subtitle}</p>}
       </div>
-      {action && <div className="flex items-center gap-2.5 shrink-0">{action}</div>}
+      {action && <div className="flex items-center gap-2 shrink-0">{action}</div>}
     </div>
   );
 }
@@ -32,39 +32,31 @@ export function PageHeader({ title, subtitle, action, breadcrumb, className }: P
 interface StatCardProps {
   label: string;
   value: string | number;
-  icon: ReactNode;
+  icon?: ReactNode;
   trend?: string;
   trendUp?: boolean;
-  color?: 'blue' | 'purple' | 'green' | 'orange' | 'teal' | 'navy';
+  color?: string;
   className?: string;
 }
 
-const statColorMap = {
-  navy: 'text-sky-400 bg-sky-950/40 border-sky-800/40',
-  blue: 'text-sky-400 bg-sky-950/40 border-sky-800/40',
-  teal: 'text-teal-400 bg-teal-950/40 border-teal-800/40',
-  purple: 'text-indigo-400 bg-indigo-950/40 border-indigo-800/40',
-  green: 'text-emerald-400 bg-emerald-950/40 border-emerald-800/40',
-  orange: 'text-amber-400 bg-amber-950/40 border-amber-800/40',
-};
-
-export function StatCard({ label, value, icon, trend, trendUp, color = 'navy', className }: StatCardProps) {
-  const iconStyle = statColorMap[color] || statColorMap.navy;
+export function StatCard({ label, value, icon, trend, trendUp, className }: StatCardProps) {
   return (
-    <div className={cn('clean-card p-5 hover:border-slate-600/70 transition-all duration-150', className)}>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-medium text-muted-foreground tracking-wide">{label}</span>
-        <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center border', iconStyle)}>
-          {icon}
-        </div>
+    <div className={cn('clean-card p-4 sm:p-5 hover:border-border/90 transition-all duration-150', className)}>
+      <div className="flex items-center justify-between mb-2.5">
+        <span className="text-xs font-medium text-foreground-secondary tracking-tight">{label}</span>
+        {icon && (
+          <div className="w-7 h-7 rounded-md bg-secondary text-primary flex items-center justify-center border border-border">
+            {icon}
+          </div>
+        )}
       </div>
       <div className="text-2xl font-bold tracking-tight text-foreground">{value}</div>
       {trend && (
-        <div className="mt-2 flex items-center gap-1.5 text-xs">
-          <span className={cn('font-semibold', trendUp ? 'text-emerald-400' : 'text-amber-400')}>
+        <div className="mt-2 flex items-center gap-1 text-[11px]">
+          <span className={cn('font-semibold', trendUp ? 'text-success' : 'text-warning')}>
             {trendUp ? '↑' : '↓'}
           </span>
-          <span className="text-muted-foreground truncate">{trend}</span>
+          <span className="text-foreground-secondary truncate">{trend}</span>
         </div>
       )}
     </div>
@@ -78,10 +70,10 @@ interface LoadingSpinnerProps {
 }
 
 export function LoadingSpinner({ size = 'md', className, label }: LoadingSpinnerProps) {
-  const sizeClass = { sm: 'w-4 h-4 border-2', md: 'w-6 h-6 border-2', lg: 'w-10 h-10 border-3' }[size];
+  const sizeClass = { sm: 'w-4 h-4 border-2', md: 'w-6 h-6 border-2', lg: 'w-8 h-8 border-2' }[size];
   return (
-    <div className={cn('flex flex-col items-center justify-center p-8 gap-3 text-muted-foreground text-xs', className)}>
-      <div className={cn(sizeClass, 'border-slate-700 border-t-teal-500 rounded-full animate-spin')} />
+    <div className={cn('flex flex-col items-center justify-center p-8 gap-2.5 text-foreground-secondary text-xs', className)}>
+      <div className={cn(sizeClass, 'border-border border-t-primary rounded-full animate-spin')} />
       {label && <span>{label}</span>}
     </div>
   );
@@ -90,9 +82,9 @@ export function LoadingSpinner({ size = 'md', className, label }: LoadingSpinner
 export function SkeletonCard() {
   return (
     <div className="clean-card p-5 space-y-3 animate-pulse">
-      <div className="h-3 w-1/3 bg-slate-800/80 rounded" />
-      <div className="h-7 w-1/2 bg-slate-800/90 rounded" />
-      <div className="h-2.5 w-2/3 bg-slate-800/60 rounded" />
+      <div className="h-3 w-1/3 bg-secondary rounded" />
+      <div className="h-6 w-1/2 bg-secondary rounded" />
+      <div className="h-2.5 w-2/3 bg-secondary rounded" />
     </div>
   );
 }
@@ -100,13 +92,13 @@ export function SkeletonCard() {
 export function SkeletonTable({ rows = 5 }: { rows?: number }) {
   return (
     <div className="clean-card p-4 space-y-3 animate-pulse">
-      <div className="h-5 bg-slate-800/80 rounded w-1/4 mb-4" />
+      <div className="h-4 bg-secondary rounded w-1/4 mb-4" />
       {Array.from({ length: rows }).map((_, idx) => (
         <div key={idx} className="flex gap-4 items-center">
-          <div className="h-4 bg-slate-800/70 rounded w-1/3" />
-          <div className="h-4 bg-slate-800/50 rounded w-1/4" />
-          <div className="h-4 bg-slate-800/40 rounded w-1/4" />
-          <div className="h-4 bg-slate-800/60 rounded w-16 ml-auto" />
+          <div className="h-3.5 bg-secondary rounded w-1/3" />
+          <div className="h-3.5 bg-secondary rounded w-1/4" />
+          <div className="h-3.5 bg-secondary rounded w-1/4" />
+          <div className="h-3.5 bg-secondary rounded w-16 ml-auto" />
         </div>
       ))}
     </div>
@@ -123,10 +115,10 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
-    <div className={cn('clean-card p-10 flex flex-col items-center justify-center text-center', className)}>
-      {icon && <div className="text-muted-foreground/60 mb-3">{icon}</div>}
+    <div className={cn('clean-card p-8 sm:p-10 flex flex-col items-center justify-center text-center', className)}>
+      {icon && <div className="text-foreground-secondary/70 mb-2.5">{icon}</div>}
       <h3 className="text-sm font-semibold text-foreground mb-1">{title}</h3>
-      {description && <p className="text-xs text-muted-foreground max-w-sm leading-relaxed mb-4">{description}</p>}
+      {description && <p className="text-xs text-foreground-secondary max-w-sm leading-relaxed mb-4">{description}</p>}
       {action && <div>{action}</div>}
     </div>
   );
@@ -140,14 +132,14 @@ interface ErrorStateProps {
 
 export function ErrorState({ message, onRetry, className }: ErrorStateProps) {
   return (
-    <div className={cn('clean-card border-red-500/30 bg-red-950/10 p-6 text-center max-w-md mx-auto my-6', className)}>
-      <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-2" />
-      <p className="text-xs font-semibold text-red-300 mb-1">Unable to Load Data</p>
-      <p className="text-xs text-muted-foreground mb-4">{message}</p>
+    <div className={cn('clean-card border-destructive/30 bg-destructive-soft p-6 text-center max-w-md mx-auto my-6', className)}>
+      <AlertCircle className="w-7 h-7 text-destructive mx-auto mb-2" />
+      <p className="text-xs font-semibold text-foreground mb-1">Unable to Load Data</p>
+      <p className="text-xs text-foreground-secondary mb-4">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="px-3.5 py-1.5 text-xs bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors border border-red-500/30 font-medium"
+          className="btn-secondary"
         >
           Try Again
         </button>
@@ -158,7 +150,7 @@ export function ErrorState({ message, onRetry, className }: ErrorStateProps) {
 
 interface BadgeProps {
   children: ReactNode;
-  variant?: 'success' | 'warning' | 'error' | 'info' | 'purple' | 'teal' | 'neutral';
+  variant?: 'success' | 'warning' | 'error' | 'info' | 'purple' | 'teal' | 'neutral' | 'primary';
   className?: string;
 }
 
@@ -168,8 +160,9 @@ export function Badge({ children, variant = 'neutral', className }: BadgeProps) 
     warning: 'badge-warning',
     error: 'badge-error',
     info: 'badge-info',
-    purple: 'badge-teal',
-    teal: 'badge-teal',
+    purple: 'badge-primary',
+    teal: 'badge-primary',
+    primary: 'badge-primary',
     neutral: 'badge-neutral',
   }[variant] || 'badge-neutral';
 
@@ -184,14 +177,17 @@ interface ProgressBarProps {
   className?: string;
 }
 
-export function ProgressBar({ value, max = 100, color = 'bg-teal-500', showLabel = false, className }: ProgressBarProps) {
+export function ProgressBar({ value, max = 100, color, showLabel = false, className }: ProgressBarProps) {
   const pct = Math.min(100, Math.max(0, Math.round((value / max) * 100)));
   return (
     <div className={cn('w-full', className)}>
       <div className="progress-track h-1.5">
-        <div className={cn('progress-fill h-full', color)} style={{ width: `${pct}%` }} />
+        <div
+          className={cn('progress-fill h-full', color)}
+          style={{ width: `${pct}%` }}
+        />
       </div>
-      {showLabel && <div className="text-[11px] text-muted-foreground mt-1 font-medium">{pct}%</div>}
+      {showLabel && <div className="text-[10px] text-foreground-secondary mt-1 font-medium">{pct}%</div>}
     </div>
   );
 }
@@ -220,9 +216,9 @@ export function ToastContainer() {
   };
 
   const typeConfig = {
-    success: { bg: 'bg-slate-900 border-emerald-500/40 text-emerald-300', icon: <CheckCircle2 size={15} className="text-emerald-400" /> },
-    error: { bg: 'bg-slate-900 border-red-500/40 text-red-300', icon: <XCircle size={15} className="text-red-400" /> },
-    info: { bg: 'bg-slate-900 border-teal-500/40 text-teal-300', icon: <Info size={15} className="text-teal-400" /> },
+    success: { bg: 'bg-card border-success text-foreground', icon: <CheckCircle2 size={14} className="text-success" /> },
+    error: { bg: 'bg-card border-destructive text-foreground', icon: <XCircle size={14} className="text-destructive" /> },
+    info: { bg: 'bg-card border-primary text-foreground', icon: <Info size={14} className="text-primary" /> },
   };
 
   return (
@@ -233,7 +229,7 @@ export function ToastContainer() {
           <div
             key={t.id}
             className={cn(
-              'flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border shadow-modal pointer-events-auto text-xs font-medium animate-fade-in',
+              'flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border shadow-elevated pointer-events-auto text-xs font-medium animate-fade-in',
               cfg.bg
             )}
           >

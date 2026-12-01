@@ -29,6 +29,7 @@ export interface StudentProfile {
   total_score: number;
   aptitude_score: number;
   coding_score: number;
+  verbal_score?: number;
   streak_days: number;
   last_active?: string;
 }
@@ -74,10 +75,17 @@ export interface Topic {
   id: number;
   subject_id: number;
   name: string;
+  section?: string;
   description?: string;
   order_index: number;
   total_lessons?: number;
   total_questions?: number;
+}
+
+export interface Passage {
+  id: number;
+  title: string;
+  content: string;
 }
 
 export interface Lesson {
@@ -100,6 +108,8 @@ export interface QuestionOption {
 export interface Question {
   id: number;
   topic_id?: number;
+  passage_id?: number;
+  passage?: Passage;
   text: string;
   question_type: QuestionType;
   difficulty: Difficulty;
@@ -240,6 +250,7 @@ export interface StudentDashboard {
     total_score: number;
     aptitude_score: number;
     coding_score: number;
+    verbal_score?: number;
     streak_days: number;
   };
   recent_tests: Array<{

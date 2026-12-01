@@ -45,14 +45,76 @@ SUBJECTS_DATA = [
         "name": "Verbal Ability",
         "category": SubjectCategory.APTITUDE,
         "icon": "📝",
-        "description": "Strengthen technical business communication, vocabulary depth, grammar rules, and reading comprehension.",
+        "description": "Strengthen technical business communication, vocabulary depth, grammar rules, reading comprehension, and written rhetoric across 8 core sections.",
         "topics": [
-            ("Vocabulary & Usage", "High-frequency placement synonyms, antonyms, contextual vocabulary, and idiomatic expressions."),
-            ("Sentence Completion", "Single and double blank completions testing contextual nuance, tone, and transitional words."),
-            ("Error Detection", "Subject-verb agreement, pronoun antecedents, misplaced modifiers, tense consistency, and parallel structure."),
-            ("Reading Comprehension", "Passage inference, central theme, tone of the author, and factual recall under timed conditions."),
-            ("Grammar & Mechanics", "Active vs passive voice, direct to indirect speech transformations, prepositions, and conjunctions."),
-            ("Para Jumbles", "Coherent paragraph ordering, mandatory pairs, opening/concluding sentences, and pronoun references."),
+            # Section 1: Grammar
+            ("Tenses", "Mastery of past, present, future tenses, perfect aspects, and sequence of tenses in complex sentences.", "Grammar"),
+            ("Articles", "Rules governing definite (the) and indefinite (a/an) articles, including exceptions and omissions.", "Grammar"),
+            ("Prepositions", "Prepositions of time, place, direction, and idiomatic prepositional phrases.", "Grammar"),
+            ("Subject-Verb Agreement", "Singular/plural subject alignment with verbs across collective nouns, indefinite pronouns, and compound subjects.", "Grammar"),
+            ("Parts of Speech", "Identification and functional syntax of nouns, pronouns, adjectives, verbs, adverbs, gerunds, and participles.", "Grammar"),
+            ("Active and Passive Voice", "Transformation between active and passive constructions across tenses and imperative forms.", "Grammar"),
+            ("Direct and Indirect Speech", "Reporting speech with correct backshifting of tenses, pronoun shifts, and time/place modifiers.", "Grammar"),
+            ("Conjunctions", "Coordinating, subordinating, and correlative conjunctions uniting compound and complex sentences.", "Grammar"),
+            ("Modals", "Auxiliary modal verbs expressing necessity, probability, obligation, permission, and ability.", "Grammar"),
+            ("Conditional Sentences", "Zero, first, second, third, and mixed conditional structures expressing hypotheses and consequences.", "Grammar"),
+            ("Grammar & Mechanics", "Active vs passive voice, direct to indirect speech transformations, prepositions, and conjunctions.", "Grammar"),
+
+            # Section 2: Vocabulary
+            ("Synonyms", "High-frequency placement vocabulary words and their exact context-appropriate equivalents.", "Vocabulary"),
+            ("Antonyms", "Identifying antonyms with nuanced distinctions in formal and professional prose.", "Vocabulary"),
+            ("One-Word Substitution", "Concise single-word replacements for elaborate phrases, descriptions, and concepts.", "Vocabulary"),
+            ("Idioms and Phrases", "Figurative expressions, workplace idioms, and their precise contextual applications.", "Vocabulary"),
+            ("Homonyms and Homophones", "Differentiating words with identical pronunciation or spelling but divergent meanings.", "Vocabulary"),
+            ("Commonly Confused Words", "Distinguishing easily conflated word pairs (e.g., affect/effect, imply/infer, principal/principle).", "Vocabulary"),
+            ("Word Usage", "Deploying vocabulary with grammatical accuracy, tone alignment, and stylistic precision.", "Vocabulary"),
+            ("Phrasal Verbs", "Verb-preposition/particle combinations with idiomatic meanings in technical and business contexts.", "Vocabulary"),
+            ("Vocabulary & Usage", "High-frequency placement synonyms, antonyms, contextual vocabulary, and idiomatic expressions.", "Vocabulary"),
+
+            # Section 3: Reading Comprehension
+            ("Passage-Based Questions", "Synthesizing arguments, answering factual and analytical queries from sustained texts.", "Reading Comprehension"),
+            ("Main Idea Identification", "Isolating the primary thesis, overarching theme, and central claim of a passage.", "Reading Comprehension"),
+            ("Finding Specific Information", "Locating explicit evidence, empirical data, and targeted claims within structured prose.", "Reading Comprehension"),
+            ("Inference-Based Questions", "Drawing logical deductions and implicit conclusions supported by passage evidence.", "Reading Comprehension"),
+            ("Author's Tone and Purpose", "Analyzing rhetorical posture, authorial attitude (objective, critical, analytical), and underlying objective.", "Reading Comprehension"),
+            ("Contextual Vocabulary", "Deciphering word meanings derived from textual context rather than dictionary definition alone.", "Reading Comprehension"),
+            ("Reading Comprehension", "Passage inference, central theme, tone of the author, and factual recall under timed conditions.", "Reading Comprehension"),
+
+            # Section 4: Sentence Correction and Formation
+            ("Error Spotting", "Detecting grammatical flaws, misplaced modifiers, faulty parallelism, and dangling participles.", "Sentence Correction and Formation"),
+            ("Sentence Improvement", "Refining awkward or non-standard constructions into elegant, grammatically sound prose.", "Sentence Correction and Formation"),
+            ("Sentence Completion", "Selecting single or multi-blank words that best satisfy semantic and syntactic demands.", "Sentence Correction and Formation"),
+            ("Sentence Rearrangement", "Reconstructing fragmented sentence components into logically cohesive and grammatical units.", "Sentence Correction and Formation"),
+            ("Fill in the Blanks", "Contextual blank completion assessing lexical precision and tone consistency.", "Sentence Correction and Formation"),
+            ("Phrase Replacement", "Substituting highlighted clauses with grammatically accurate and idiomatic alternatives.", "Sentence Correction and Formation"),
+            ("Error Detection", "Subject-verb agreement, pronoun antecedents, misplaced modifiers, tense consistency, and parallel structure.", "Sentence Correction and Formation"),
+
+            # Section 5: Verbal Reasoning
+            ("Para Jumbles", "Coherent paragraph ordering, mandatory pairs, opening/concluding sentences, and pronoun references.", "Verbal Reasoning"),
+            ("Para Completion", "Selecting the logically inevitable closing sentence that synthesizes a paragraph's argument.", "Verbal Reasoning"),
+            ("Logical Sequence of Sentences", "Arranging chronological or deductive propositions into a sound argumentative progression.", "Verbal Reasoning"),
+            ("Statement and Assumption", "Identifying unstated premises presupposed by an explicit argument or assertion.", "Verbal Reasoning"),
+            ("Statement and Conclusion", "Determining deductions that follow with logical necessity from given premises.", "Verbal Reasoning"),
+            ("Course of Action", "Evaluating practical, proportionate, and effective policy responses to real-world workplace scenarios.", "Verbal Reasoning"),
+
+            # Section 6: Cloze Test
+            ("Single-Blank Cloze Test", "Contextual paragraph blank completion testing discourse continuity and vocabulary.", "Cloze Test"),
+            ("Multiple-Blank Cloze Test", "Filling multiple blanks in sustained prose while balancing semantic coherence across all gaps.", "Cloze Test"),
+            ("Contextual Word Selection", "Evaluating nuanced choices where several options share similar meanings but differ in tone.", "Cloze Test"),
+            ("Grammar-Based Blanks", "Resolving passage blanks specifically governed by syntactic constraints, prepositions, and verb tenses.", "Cloze Test"),
+
+            # Section 7: Paragraph and Text Completion
+            ("Paragraph Completion", "Supplying the vital sentence that unifies the premises of an argumentative paragraph.", "Paragraph and Text Completion"),
+            ("Missing Sentence Identification", "Pinpointing where an essential transition or supporting premise was omitted from a passage.", "Paragraph and Text Completion"),
+            ("Sentence Insertion", "Determining the optimal target position ([1], [2], [3], [4]) for inserting a new supporting sentence.", "Paragraph and Text Completion"),
+            ("Paragraph Coherence", "Detecting the out-of-place or irrelevant sentence that disrupts thematic cohesion.", "Paragraph and Text Completion"),
+
+            # Section 8: Written Communication
+            ("Email Writing", "Professional email drafting, subject-line engineering, executive tone, and actionable closings.", "Written Communication"),
+            ("Sentence Rewriting", "Transforming verbose, passive, or ambiguous phrasing into concise, active, and punchy prose.", "Written Communication"),
+            ("Formal and Informal Communication", "Discerning appropriate register, corporate etiquette, and stakeholder-aligned phrasing.", "Written Communication"),
+            ("Grammar and Clarity in Writing", "Eliminating corporate jargon, redundancy, syntactic ambiguity, and nominalizations.", "Written Communication"),
+            ("Short Paragraph Writing", "Synthesizing structured arguments using topic sentences, evidence, and clear transitions.", "Written Communication"),
         ]
     },
     {

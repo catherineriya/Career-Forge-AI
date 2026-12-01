@@ -50,16 +50,16 @@ export default function CodingPracticePage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-subtle">
+      <div className="bg-card border border-border rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium mb-3">
-            <Code2 size={14} className="text-teal-400" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-secondary border border-border text-secondary-text text-xs font-medium mb-3">
+            <Code2 size={14} className="text-accent" />
             <span>Judge0 Isolated Sandbox • Multilingual Compiler</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
             Coding Practice Workspace
           </h1>
-          <p className="text-slate-400 mt-1.5 text-xs sm:text-sm max-w-xl">
+          <p className="text-secondary-text mt-1.5 text-xs sm:text-sm max-w-xl">
             Solve campus recruitment coding questions in Python, C++, Java, or JavaScript with real-time test case evaluation and memory/time benchmarking.
           </p>
         </div>
@@ -67,7 +67,7 @@ export default function CodingPracticePage() {
         <div className="flex items-center gap-3">
           <Link
             to="/student/coding/submissions"
-            className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition-colors flex items-center gap-2 shadow-sm"
+            className="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-primary font-medium text-xs transition-colors flex items-center gap-2 shadow-sm"
           >
             <History size={15} />
             My Submissions
@@ -76,7 +76,7 @@ export default function CodingPracticePage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-subtle">
+      <div className="bg-card border border-border p-3.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
           {(['ALL', 'EASY', 'MEDIUM', 'HARD'] as const).map((diff) => (
             <button
@@ -84,8 +84,8 @@ export default function CodingPracticePage() {
               onClick={() => setSelectedDifficulty(diff)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 border ${
                 selectedDifficulty === diff
-                  ? 'bg-navy-800 text-white border-teal-500/60 shadow-subtle'
-                  : 'bg-slate-950 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border-slate-800'
+                  ? 'bg-accent text-white border-accent shadow-sm'
+                  : 'bg-secondary text-secondary-text hover:text-primary hover:bg-card border-border'
               }`}
             >
               {diff}
@@ -94,13 +94,13 @@ export default function CodingPracticePage() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-text" />
           <input
             type="text"
             placeholder="Search problems, topics, tags..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-teal-500 transition-colors"
+            className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-secondary border border-border text-xs text-primary placeholder:text-muted-text focus:outline-none focus:border-accent transition-colors"
           />
         </div>
       </div>
@@ -111,10 +111,10 @@ export default function CodingPracticePage() {
           <LoadingSpinner size="lg" />
         </div>
       ) : filteredQuestions.length === 0 ? (
-        <div className="text-center py-16 border border-dashed border-slate-800 rounded-xl bg-slate-900">
-          <Code2 size={36} className="text-slate-600 mx-auto mb-2.5" />
-          <h3 className="text-sm font-semibold text-slate-200">No coding problems found</h3>
-          <p className="text-xs text-slate-400 mt-1">Try clearing your search query or choosing another difficulty level.</p>
+        <div className="text-center py-16 border border-dashed border-border rounded-xl bg-card">
+          <Code2 size={36} className="text-muted-text mx-auto mb-2.5" />
+          <h3 className="text-sm font-semibold text-primary">No coding problems found</h3>
+          <p className="text-xs text-secondary-text mt-1">Try clearing your search query or choosing another difficulty level.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -129,21 +129,21 @@ export default function CodingPracticePage() {
             return (
               <div
                 key={q.id}
-                className="bg-slate-900 border border-slate-800 hover:border-slate-700/90 rounded-xl p-5 transition-colors flex flex-col justify-between shadow-subtle"
+                className="bg-card border border-border hover:border-accent/50 rounded-xl p-5 transition-colors flex flex-col justify-between shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <Badge variant={diffColor}>{q.difficulty}</Badge>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-secondary border border-border text-secondary-text">
                       {q.marks} Marks
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-primary">
                     {q.title}
                   </h3>
 
-                  <div className="flex items-center gap-2 mt-1.5 text-xs text-slate-400">
+                  <div className="flex items-center gap-2 mt-1.5 text-xs text-secondary-text">
                     <span>{q.topic_name || 'Algorithms'}</span>
                     {q.acceptance_rate !== null && (
                       <>
@@ -158,7 +158,7 @@ export default function CodingPracticePage() {
                       {q.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-[10px] px-2 py-0.2 rounded bg-slate-950 text-slate-400 border border-slate-800"
+                          className="text-[10px] px-2 py-0.5 rounded bg-secondary text-secondary-text border border-border"
                         >
                           #{tag}
                         </span>
@@ -167,14 +167,14 @@ export default function CodingPracticePage() {
                   )}
                 </div>
 
-                <div className="mt-5 pt-3.5 border-t border-slate-800 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-500">
+                <div className="mt-5 pt-3.5 border-t border-border flex items-center justify-between">
+                  <span className="text-[11px] text-muted-text">
                     {q.supported_languages.length} Languages
                   </span>
 
                   <button
                     onClick={() => navigate(`/student/coding/${q.slug}`)}
-                    className="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-subtle"
+                    className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm"
                   >
                     Solve Problem
                   </button>

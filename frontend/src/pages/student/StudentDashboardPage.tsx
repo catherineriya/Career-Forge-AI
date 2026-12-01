@@ -16,7 +16,6 @@ import {
   Code2,
   BookOpen,
   ArrowRight,
-  TrendingUp,
   AlertCircle,
   PlayCircle,
   CheckCircle2,
@@ -24,7 +23,6 @@ import {
   FileCode,
   Target,
   Sparkles,
-  RotateCcw
 } from 'lucide-react';
 
 export default function StudentDashboardPage() {
@@ -78,177 +76,177 @@ export default function StudentDashboardPage() {
   return (
     <div className="space-y-6">
       {/* 1. Header Command Area */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-subtle">
+      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-card transition-colors">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-medium mb-3">
-            <Flame size={14} className="text-amber-500 fill-amber-500" />
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-secondary border border-border text-foreground-secondary text-xs font-medium mb-2.5">
+            <Flame size={13} className="text-warning fill-warning" />
             <span>{student?.streak_days || 1} Day Streak</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-teal-400 font-semibold">Active Session</span>
+            <span className="text-muted-foreground/60">•</span>
+            <span className="text-primary font-medium">Academic Session Active</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
             {getGreeting()}, {user?.full_name?.split(' ')[0] || 'Candidate'}
           </h1>
-          <p className="text-slate-400 mt-1.5 text-xs sm:text-sm max-w-xl">
-            Here's your placement preparation progress. Review your readiness indicators, target weak topics, and practice with timed assessments.
+          <p className="text-foreground-secondary mt-1 text-xs sm:text-sm max-w-xl leading-relaxed">
+            Monitor your placement readiness indicators, strengthen weak topics with adaptive practice, and benchmark your scores.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/student/coach"
-            className="px-3.5 py-2 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/40 font-semibold text-xs transition-colors flex items-center gap-2 shadow-sm"
+            className="btn-secondary flex items-center gap-1.5"
           >
-            <Sparkles size={14} className="text-teal-400" />
-            AI Coach
+            <Sparkles size={14} className="text-primary" />
+            <span>AI Coach</span>
           </Link>
           <Link
             to="/student/learn"
-            className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition-colors flex items-center gap-2 shadow-sm"
+            className="btn-secondary flex items-center gap-1.5"
           >
-            <BookOpen size={15} />
-            Learning Hub
+            <BookOpen size={14} />
+            <span>Learning Hub</span>
           </Link>
           <Link
             to="/student/practice"
-            className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-subtle"
+            className="btn-primary flex items-center gap-1.5"
           >
-            <Brain size={15} />
-            Start Practice
+            <Brain size={14} />
+            <span>Start Practice</span>
           </Link>
           <Link
             to="/student/tests"
-            className="px-4 py-2 rounded-lg bg-navy-700 hover:bg-navy-600 text-white font-semibold text-xs transition-colors flex items-center gap-2 border border-navy-600/60 shadow-subtle"
+            className="btn-secondary flex items-center gap-1.5"
           >
-            <PlayCircle size={15} />
-            Assessments
+            <PlayCircle size={14} />
+            <span>Assessments</span>
           </Link>
         </div>
       </div>
 
-      {/* 2. Compact Core Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 2. Core Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
         <StatCard
           label="Placement Readiness"
           value={`${readinessScore}%`}
-          icon={<Target size={17} className="text-teal-400" />}
-          trend="Calibrated ML projection"
+          icon={<Target size={16} />}
+          trend="Calibrated projection"
           trendUp={readinessScore >= 60}
-          color="teal"
         />
         <StatCard
           label="Aptitude Mastery"
           value={`${Math.round(student?.aptitude_score || 0)}%`}
-          icon={<Brain size={17} className="text-sky-400" />}
-          trend="Quantitative & Logical"
+          icon={<Brain size={16} />}
+          trend="Quant & Logical"
           trendUp={true}
-          color="blue"
+        />
+        <StatCard
+          label="Verbal Mastery"
+          value={`${Math.round(student?.verbal_score || 0)}%`}
+          icon={<BookOpen size={16} />}
+          trend="8 Verbal Sections"
+          trendUp={true}
         />
         <StatCard
           label="Coding Score"
           value={`${Math.round(student?.coding_score || 0)}%`}
-          icon={<Code2 size={17} className="text-emerald-400" />}
+          icon={<Code2 size={16} />}
           trend="Algorithms & DS"
           trendUp={true}
-          color="green"
         />
         <StatCard
-          label="Completed Sessions"
+          label="Practice Sets"
           value={data?.practice_count || 0}
-          icon={<Trophy size={17} className="text-amber-400" />}
+          icon={<Trophy size={16} />}
           trend={`${data?.tests_taken || 0} Assessed Tests`}
           trendUp={true}
-          color="orange"
         />
       </div>
 
-      {/* 3. "What Should I Do Next?" Section */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-subtle">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800/80 mb-4">
+      {/* 3. Recommended Next Steps */}
+      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card transition-colors">
+        <div className="flex items-center justify-between pb-3.5 border-b border-border mb-4">
           <div className="flex items-center gap-2">
-            <Compass size={18} className="text-teal-400" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+            <Compass size={16} className="text-primary" />
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Recommended Next Steps
             </h2>
           </div>
-          <span className="text-[11px] text-slate-500 font-medium hidden sm:inline">
-            Action items based on your recent performance
+          <span className="text-[11px] text-foreground-secondary hidden sm:inline font-normal">
+            Prioritized actions based on recent performance
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {/* Priority 1: Weak Topic Drill */}
-          <div className="p-4 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+          <div className="p-4 rounded-lg bg-background-secondary border border-border flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  Priority Focus
-                </span>
-                <span className="text-[11px] text-slate-500 font-medium">Aptitude</span>
+                <Badge variant="warning">Priority Focus</Badge>
+                <span className="text-[11px] text-foreground-secondary">Aptitude</span>
               </div>
-              <h3 className="text-sm font-semibold text-white">
-                {weakTopics.length > 0 ? weakTopics[0].topic_name : 'Quantitative Aptitude'}
+              <h3 className="text-xs font-semibold text-foreground">
+                {weakTopics.length > 0 ? weakTopics[0].topic_name : 'Quantitative Foundations'}
               </h3>
-              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+              <p className="text-xs text-foreground-secondary mt-1 leading-relaxed">
                 {weakTopics.length > 0
-                  ? `Accuracy currently at ${weakTopics[0].accuracy ?? 0}%. Complete a 10-question adaptive set to improve rating.`
+                  ? `Accuracy at ${weakTopics[0].accuracy ?? 0}%. Complete an adaptive 10-question set to improve rating.`
                   : 'Maintain your current skill rating with a focused practice set.'}
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-800/80">
+            <div className="mt-3.5 pt-3 border-t border-border">
               <button
                 onClick={() => navigate(weakTopics.length > 0 ? `/student/practice?topic_id=${weakTopics[0].topic_id}` : '/student/practice')}
-                className="w-full py-1.5 px-3 rounded-md bg-teal-700 hover:bg-teal-600 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
+                className="btn-primary w-full justify-center"
               >
-                Practice Topic <ArrowRight size={13} />
+                <span>Practice Topic</span>
+                <ArrowRight size={13} />
               </button>
             </div>
           </div>
 
           {/* Priority 2: Coding Practice */}
-          <div className="p-4 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+          <div className="p-4 rounded-lg bg-background-secondary border border-border flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Algorithm Practice
-                </span>
-                <span className="text-[11px] text-slate-500 font-medium">Technical</span>
+                <Badge variant="success">Algorithm Drill</Badge>
+                <span className="text-[11px] text-foreground-secondary">Technical</span>
               </div>
-              <h3 className="text-sm font-semibold text-white">Data Structures & Logic</h3>
-              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                Solve placement coding problems in Python, Java, or C++ on the code compiler.
+              <h3 className="text-xs font-semibold text-foreground">Data Structures & Logic</h3>
+              <p className="text-xs text-foreground-secondary mt-1 leading-relaxed">
+                Solve algorithmic interview challenges in Python, Java, or C++ with automated test cases.
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-800/80">
+            <div className="mt-3.5 pt-3 border-t border-border">
               <Link
                 to="/student/coding"
-                className="w-full py-1.5 px-3 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
+                className="btn-secondary w-full justify-center"
               >
-                Open Code Editor <FileCode size={13} />
+                <FileCode size={13} />
+                <span>Open Coding Arena</span>
               </Link>
             </div>
           </div>
 
           {/* Priority 3: Timed Mock Assessment */}
-          <div className="p-4 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col justify-between">
+          <div className="p-4 rounded-lg bg-background-secondary border border-border flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                  Assessment
-                </span>
-                <span className="text-[11px] text-slate-500 font-medium">Evaluation</span>
+                <Badge variant="primary">Assessment</Badge>
+                <span className="text-[11px] text-foreground-secondary">Evaluation</span>
               </div>
-              <h3 className="text-sm font-semibold text-white">Timed Full Assessment</h3>
-              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                Take a simulated college placement test with strict timing and instant scoring.
+              <h3 className="text-xs font-semibold text-foreground">Timed Mock Exam</h3>
+              <p className="text-xs text-foreground-secondary mt-1 leading-relaxed">
+                Simulated examination with server-side scoring, section timers, and telemetry integrity.
               </p>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-800/80">
+            <div className="mt-3.5 pt-3 border-t border-border">
               <Link
                 to="/student/tests"
-                className="w-full py-1.5 px-3 rounded-md bg-navy-700 hover:bg-navy-600 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
+                className="btn-secondary w-full justify-center"
               >
-                View Tests <PlayCircle size={13} />
+                <PlayCircle size={13} />
+                <span>View Mock Tests</span>
               </Link>
             </div>
           </div>
@@ -256,57 +254,57 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* 4. Two-Column Layout: Focus Areas & Recent Tests */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {/* Left Column: Focus Areas */}
-        <div className="lg:col-span-1 space-y-5">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-subtle">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4">
+        <div className="lg:col-span-1 space-y-4">
+          <div className="bg-card border border-border rounded-xl p-5 shadow-card transition-colors">
+            <div className="flex items-center justify-between pb-3 border-b border-border mb-3.5">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
-                  <AlertCircle size={16} className="text-amber-400" />
-                  Focus Areas
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                  <AlertCircle size={14} className="text-warning" />
+                  <span>Focus Areas</span>
                 </h2>
-                <p className="text-[11px] text-slate-400 mt-0.5">Topics requiring targeted revision</p>
+                <p className="text-[11px] text-foreground-secondary mt-0.5">Topics requiring targeted review</p>
               </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-secondary text-foreground-secondary border border-border">
                 &lt; 50% Acc
               </span>
             </div>
 
             {weakTopics.length === 0 ? (
               <div className="text-center py-6">
-                <CheckCircle2 size={32} className="text-emerald-400 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-200">No Critical Weak Areas</p>
-                <p className="text-[11px] text-slate-400 mt-1">All practiced topics have solid accuracy.</p>
+                <CheckCircle2 size={28} className="text-success mx-auto mb-2" />
+                <p className="text-xs font-medium text-foreground">No Critical Weak Areas</p>
+                <p className="text-[11px] text-foreground-secondary mt-0.5">All practiced topics meet current benchmark standards.</p>
                 <Link
                   to="/student/learn"
-                  className="mt-3 inline-flex items-center gap-1 text-xs text-teal-400 hover:text-teal-300 font-semibold"
+                  className="mt-2.5 inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium"
                 >
-                  Explore curriculum <ArrowRight size={13} />
+                  Explore curriculum <ArrowRight size={12} />
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {weakTopics.slice(0, 4).map((topic) => {
                   const acc = topic.accuracy ?? 0;
                   const isSevere = acc < 35;
                   return (
                     <div
                       key={topic.topic_id}
-                      className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/90 hover:border-slate-700 transition-colors"
+                      className="p-3 rounded-lg bg-background-secondary border border-border"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-semibold text-slate-200 truncate">{topic.topic_name}</span>
+                            <span className="text-xs font-medium text-foreground truncate">{topic.topic_name}</span>
                             {topic.category_label && (
-                              <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
+                              <span className="text-[9px] font-medium px-1 py-0.2 rounded bg-card text-foreground-secondary border border-border">
                                 {topic.category_label}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
-                            <span className={isSevere ? 'text-red-400 font-medium' : 'text-amber-400 font-medium'}>
+                          <div className="flex items-center gap-2 text-[11px] text-foreground-secondary mt-1">
+                            <span className={isSevere ? 'text-destructive font-medium' : 'text-warning font-medium'}>
                               {acc}% accuracy
                             </span>
                             {topic.questions_attempted !== undefined && topic.questions_attempted > 0 && (
@@ -321,15 +319,15 @@ export default function StudentDashboardPage() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => navigate(`/student/coach?prompt=How can I improve my performance in ${encodeURIComponent(topic.topic_name)}?`)}
-                            className="px-2 py-1 text-[11px] rounded bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 font-medium transition-colors flex items-center gap-1"
+                            className="btn-outline px-2 py-0.5 text-[10px] flex items-center gap-1"
                             title="Ask AI Coach how to improve in this topic"
                           >
-                            <Sparkles size={11} />
-                            <span>Ask AI</span>
+                            <Sparkles size={10} className="text-primary" />
+                            <span>Ask Coach</span>
                           </button>
                           <button
                             onClick={() => navigate(`/student/practice?topic_id=${topic.topic_id}`)}
-                            className="px-2.5 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 font-medium transition-colors"
+                            className="btn-secondary px-2 py-0.5 text-[10px]"
                           >
                             Practice
                           </button>
@@ -337,9 +335,9 @@ export default function StudentDashboardPage() {
                       </div>
 
                       {/* Accuracy bar */}
-                      <div className="w-full bg-slate-800 rounded-full h-1.5 mt-2.5 overflow-hidden">
+                      <div className="w-full bg-border rounded-full h-1 mt-2.5 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${isSevere ? 'bg-red-500' : 'bg-amber-500'}`}
+                          className={`h-full rounded-full ${isSevere ? 'bg-destructive' : 'bg-warning'}`}
                           style={{ width: `${Math.min(100, Math.max(8, acc))}%` }}
                         />
                       </div>
@@ -350,24 +348,24 @@ export default function StudentDashboardPage() {
             )}
           </div>
 
-          {/* Adaptive Engine Guidance */}
+          {/* Adaptive Study Tips */}
           {insights && insights.tips && insights.tips.length > 0 && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-subtle">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
-                <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-teal-400" />
-                  Study Tips
+            <div className="bg-card border border-border rounded-xl p-4 shadow-card transition-colors">
+              <div className="flex items-center justify-between pb-2.5 border-b border-border mb-2.5">
+                <h3 className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles size={13} className="text-primary" />
+                  <span>Adaptive Study Guidance</span>
                 </h3>
-                <span className="text-[10px] text-slate-500">Item Response Theory</span>
+                <span className="text-[10px] text-muted-foreground">IRT Model</span>
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {insights.tips.slice(0, 3).map((tip, idx) => (
-                  <div key={idx} className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/70 text-xs">
-                    <div className="font-semibold text-slate-200 flex items-center gap-1.5">
-                      <span className={`w-1.5 h-1.5 rounded-full ${tip.type === 'WARNING' ? 'bg-amber-400' : 'bg-teal-400'}`} />
-                      {tip.title}
+                  <div key={idx} className="p-2.5 rounded-lg bg-background-secondary border border-border text-xs">
+                    <div className="font-medium text-foreground flex items-center gap-1.5">
+                      <span className={`w-1.5 h-1.5 rounded-full ${tip.type === 'WARNING' ? 'bg-warning' : 'bg-primary'}`} />
+                      <span>{tip.title}</span>
                     </div>
-                    <div className="text-slate-400 text-[11px] mt-0.5 pl-3 leading-relaxed">{tip.description}</div>
+                    <div className="text-foreground-secondary text-[11px] mt-0.5 pl-3 leading-relaxed">{tip.description}</div>
                   </div>
                 ))}
               </div>
@@ -375,61 +373,62 @@ export default function StudentDashboardPage() {
           )}
         </div>
 
-        {/* Right Column: Recent Test Results */}
-        <div className="lg:col-span-2 space-y-5">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-6 shadow-subtle">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800/80 mb-4">
+        {/* Right Column: Recent Assessments */}
+        <div className="lg:col-span-2 space-y-4">
+          <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card transition-colors">
+            <div className="flex items-center justify-between pb-3.5 border-b border-border mb-4">
               <div>
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
                   Recent Assessments
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">Scored evaluation history and benchmark results</p>
+                <p className="text-xs text-foreground-secondary mt-0.5">Scored performance logs and benchmark reports</p>
               </div>
               <Link
                 to="/student/tests"
-                className="text-xs text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-1"
+                className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
               >
-                All Tests <ArrowRight size={13} />
+                <span>All Tests</span>
+                <ArrowRight size={12} />
               </Link>
             </div>
 
             {recentTests.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-slate-800 rounded-xl">
-                <PlayCircle size={36} className="text-slate-600 mx-auto mb-2.5" />
-                <h3 className="text-sm font-semibold text-slate-200">No Assessment History</h3>
-                <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                  Take a practice assessment to generate your placement readiness benchmark.
+              <div className="text-center py-10 border border-dashed border-border rounded-lg">
+                <PlayCircle size={32} className="text-muted-foreground/60 mx-auto mb-2" />
+                <h3 className="text-xs font-semibold text-foreground">No Assessment History</h3>
+                <p className="text-xs text-foreground-secondary mt-0.5 max-w-sm mx-auto">
+                  Take a proctored mock assessment to benchmark your placement readiness score.
                 </p>
                 <Link
                   to="/student/tests"
-                  className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold"
+                  className="btn-primary mt-3 inline-flex items-center gap-1.5"
                 >
                   Start Assessment
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-slate-800/70">
+              <div className="divide-y divide-border">
                 {recentTests.map((t) => {
                   const pct = Math.round(t.percentage || 0);
                   const isPass = pct >= 60;
                   return (
                     <div
                       key={t.attempt_id}
-                      className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                      className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-11 h-11 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 border ${
+                          className={`w-10 h-10 rounded-md flex items-center justify-center font-bold text-xs shrink-0 border ${
                             isPass
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                              : 'bg-red-500/10 border-red-500/30 text-red-400'
+                              ? 'bg-success-soft border-success/40 text-success'
+                              : 'bg-destructive-soft border-destructive/40 text-destructive'
                           }`}
                         >
                           {pct}%
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-xs text-slate-200 truncate">{t.test_title}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
+                          <div className="font-medium text-xs text-foreground truncate">{t.test_title}</div>
+                          <div className="text-[11px] text-foreground-secondary mt-0.5 flex items-center gap-2">
                             <span>Score: {t.score} pts</span>
                             <span>•</span>
                             <span>{t.submitted_at ? new Date(t.submitted_at).toLocaleDateString() : 'Recent'}</span>
@@ -443,7 +442,7 @@ export default function StudentDashboardPage() {
                         </Badge>
                         <Link
                           to={`/student/tests/results/${t.attempt_id}`}
-                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition-colors"
+                          className="btn-outline px-2.5 py-1 text-xs"
                         >
                           Scorecard
                         </Link>

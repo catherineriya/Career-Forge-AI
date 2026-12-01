@@ -35,92 +35,92 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 antialiased">
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 antialiased transition-colors">
+      <div className="w-full max-w-sm space-y-6">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-navy-800 border border-teal-500/40 rounded-xl text-teal-400 font-bold text-lg shadow-subtle mb-1">
+        <div className="text-center space-y-1.5">
+          <div className="inline-flex items-center justify-center w-10 h-10 bg-primary text-primary-foreground rounded-lg font-bold text-base shadow-sm mb-1">
             CF
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-xl font-bold tracking-tight text-foreground">
             CAREERFORGE
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-foreground-secondary">
             Create your placement workspace account
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-7 sm:p-8 shadow-subtle space-y-5">
+        <div className="bg-card border border-border rounded-xl p-6 sm:p-7 shadow-card space-y-4">
           <div>
-            <h2 className="text-base font-bold text-white">Register Account</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Select role and enter your profile information</p>
+            <h2 className="text-sm font-semibold text-foreground">Register Account</h2>
+            <p className="text-xs text-foreground-secondary mt-0.5">Select your role and enter profile details</p>
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/30 border border-red-500/40 text-red-300 text-xs leading-relaxed">
+            <div className="p-3 rounded-lg bg-destructive-soft border border-destructive/30 text-destructive text-xs leading-relaxed">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block font-semibold mb-1.5 text-slate-300">Account Type</label>
-              <div className="grid grid-cols-2 gap-2.5">
+              <label className="block font-medium mb-1 text-foreground">Account Type</label>
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setRole('STUDENT')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                  className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-md border text-xs font-medium transition-colors ${
                     role === 'STUDENT'
-                      ? 'bg-navy-800 border-teal-500/60 text-white shadow-subtle'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                      ? 'bg-accent-soft border-primary text-primary font-semibold'
+                      : 'bg-background border-border text-foreground-secondary hover:text-foreground hover:bg-secondary'
                   }`}
                 >
-                  <GraduationCap size={15} className="text-teal-400" />
-                  Student
+                  <GraduationCap size={14} />
+                  Candidate
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('TRAINER')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                  className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-md border text-xs font-medium transition-colors ${
                     role === 'TRAINER'
-                      ? 'bg-navy-800 border-amber-500/60 text-white shadow-subtle'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                      ? 'bg-accent-soft border-primary text-primary font-semibold'
+                      : 'bg-background border-border text-foreground-secondary hover:text-foreground hover:bg-secondary'
                   }`}
                 >
-                  <Briefcase size={15} className="text-amber-400" />
+                  <Briefcase size={14} />
                   Trainer
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block font-semibold mb-1 text-slate-300">Full Name</label>
+              <label className="block font-medium mb-1 text-foreground">Full Name</label>
               <input
                 id="register-fullname"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                 placeholder="Candidate Full Name"
               />
             </div>
 
             <div>
-              <label className="block font-semibold mb-1 text-slate-300">Email Address</label>
+              <label className="block font-medium mb-1 text-foreground">Email Address</label>
               <input
                 id="register-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                 placeholder="candidate@university.edu"
               />
             </div>
 
             <div>
-              <label className="block font-semibold mb-1 text-slate-300">Password</label>
+              <label className="block font-medium mb-1 text-foreground">Password</label>
               <div className="relative">
                 <input
                   id="register-password"
@@ -129,15 +129,15 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full px-3.5 py-2.5 pr-10 bg-slate-950 border border-slate-800 rounded-lg text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-2 pr-9 bg-background border border-border rounded-md text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                   placeholder="At least 6 characters"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-secondary hover:text-foreground"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
             </div>
@@ -146,16 +146,16 @@ export default function RegisterPage() {
               id="register-submit"
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-teal-700 hover:bg-teal-600 text-white font-semibold rounded-lg text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-subtle mt-2"
+              className="w-full py-2 bg-primary hover:bg-primary-hover text-primary-foreground font-medium rounded-md text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-sm mt-1"
             >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : null}
               {loading ? 'Creating Account…' : 'Create Account'}
             </button>
           </form>
 
-          <p className="text-center text-xs text-slate-400 pt-2 border-t border-slate-800">
+          <p className="text-center text-xs text-foreground-secondary pt-2 border-t border-border">
             Already registered?{' '}
-            <Link to="/login" className="text-teal-400 hover:text-teal-300 font-semibold transition-colors">
+            <Link to="/login" className="text-primary hover:underline font-medium transition-colors">
               Sign In
             </Link>
           </p>

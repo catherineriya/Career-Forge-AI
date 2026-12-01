@@ -618,6 +618,7 @@ async def tool_get_batch_summary(
 
     avg_apt = round(sum(float(sp.aptitude_score or 0.0) for sp, u in students) / total_students, 1)
     avg_cod = round(sum(float(sp.coding_score or 0.0) for sp, u in students) / total_students, 1)
+    avg_verbal = round(sum(float(getattr(sp, "verbal_score", 0.0) or 0.0) for sp, u in students) / total_students, 1)
     avg_total = round(sum(float(sp.total_score or 0.0) for sp, u in students) / total_students, 1)
 
     # Student breakdown
@@ -629,6 +630,7 @@ async def tool_get_batch_summary(
         tot = round(float(sp.total_score or 0.0), 1)
         apt = round(float(sp.aptitude_score or 0.0), 1)
         cod = round(float(sp.coding_score or 0.0), 1)
+        verb = round(float(getattr(sp, "verbal_score", 0.0) or 0.0), 1)
 
         if tot >= 75.0 and cod >= 60.0:
             status = "Ready"
@@ -643,6 +645,7 @@ async def tool_get_batch_summary(
             "student_name": u.full_name,
             "readiness": tot,
             "aptitude": apt,
+            "verbal": verb,
             "coding": cod,
             "status": status,
         })
@@ -656,6 +659,7 @@ async def tool_get_batch_summary(
         "total_students": total_students,
         "avg_readiness": avg_total,
         "avg_aptitude_score": avg_apt,
+        "avg_verbal_score": avg_verbal,
         "avg_coding_score": avg_cod,
         "placement_ready_count": ready_count,
         "at_risk_count": at_risk_count,
@@ -903,6 +907,94 @@ async def tool_get_anomaly_results(
 # Tool Definitions for LLM Function Calling
 # ─────────────────────────────────────────────────────────────────────────────
 
+async def tool_get_verbal_batch_performance(
+    ctx: TrainerContext, db: AsyncSession, batch_id: Optional[int] = None
+) -> Dict[str, Any]:
+    """
+    Aggregates Verbal Ability performance across the trainer's batch, breaking down
+    average section mastery (Grammar, Vocabulary, Reading Comprehension, etc.) and weak verbal topics.
+    """
+    if batch_id is not None:
+        if not ctx.is_batch_authorized(batch_id):
+            return {"error": f"Access Denied: Batch {batch_id} is outside your authorized scope."}
+        target_batches = [batch_id]
+    else:
+        target_batches = ctx.authorized_batch_ids
+
+    if not target_batches:
+        return {"error": "Trainer has no active assigned batches."}
+
+    st_res = await db.execute(
+        select(StudentProfile, User)
+        .join(User, User.id == StudentProfile.user_id)
+        .join(BatchMembership, BatchMembership.student_id == StudentProfile.id)
+        .where(BatchMembership.batch_id.in_(target_batches), BatchMembership.is_active == True)
+    )
+    rows = st_res.all()
+    seen_ids = set()
+    student_ids = []
+    student_scores = []
+    for sp, u in rows:
+        if sp.id not in seen_ids:
+            seen_ids.add(sp.id)
+            student_ids.append(sp.id)
+            student_scores.append((u.full_name, round(float(getattr(sp, "verbal_score", 0.0) or 0.0), 1)))
+
+    if not student_ids:
+        return {"total_students": 0, "avg_verbal_score": 0.0, "sections": [], "weakest_topics": []}
+
+    tp_res = await db.execute(
+        select(TopicProgress, Topic)
+        .join(Topic, Topic.id == TopicProgress.topic_id)
+        .join(Subject, Subject.id == Topic.subject_id)
+        .where(TopicProgress.student_id.in_(student_ids))
+        .where(Subject.name == "Verbal Ability")
+        .where(TopicProgress.questions_attempted > 0)
+    )
+    tp_rows = tp_res.all()
+
+    sec_agg: Dict[str, Dict[str, int]] = {}
+    topic_agg: Dict[str, Dict[str, int]] = {}
+    for tp, t in tp_rows:
+        sec = t.section or "General"
+        if sec not in sec_agg:
+            sec_agg[sec] = {"att": 0, "corr": 0}
+        sec_agg[sec]["att"] += tp.questions_attempted
+        sec_agg[sec]["corr"] += tp.questions_correct
+
+        if t.name not in topic_agg:
+            topic_agg[t.name] = {"att": 0, "corr": 0}
+        topic_agg[t.name]["att"] += tp.questions_attempted
+        topic_agg[t.name]["corr"] += tp.questions_correct
+
+    sections_summary = [
+        {
+            "section": s,
+            "attempts": stats["att"],
+            "accuracy": round((stats["corr"] / stats["att"]) * 100.0, 1) if stats["att"] > 0 else 0.0
+        }
+        for s, stats in sec_agg.items()
+    ]
+    weak_topics = [
+        {
+            "topic": name,
+            "attempts": stats["att"],
+            "accuracy": round((stats["corr"] / stats["att"]) * 100.0, 1) if stats["att"] > 0 else 0.0
+        }
+        for name, stats in topic_agg.items()
+    ]
+    weak_topics.sort(key=lambda x: x["accuracy"])
+
+    avg_v = round(sum(s[1] for s in student_scores) / len(student_scores), 1)
+    return {
+        "total_students": len(student_ids),
+        "avg_verbal_score": avg_v,
+        "sections_breakdown": sections_summary,
+        "weakest_verbal_topics": weak_topics[:5],
+        "student_verbal_scores": [{"student": name, "verbal_score": sc} for name, sc in sorted(student_scores, key=lambda x: x[1], reverse=True)[:10]],
+    }
+
+
 AVAILABLE_TOOLS_SPEC = [
     {
         "name": "get_placement_readiness",
@@ -999,6 +1091,16 @@ AVAILABLE_TOOLS_SPEC = [
                 "batch_id": {"type": "integer", "description": "Optional batch ID"}
             }
         }
+    },
+    {
+        "name": "get_verbal_batch_performance",
+        "description": "Aggregates cohort Verbal Ability metrics across the 8 verbal sections (Grammar, Vocabulary, Reading Comprehension, Cloze Test, etc.) and identifies weakest verbal topics.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "batch_id": {"type": "integer", "description": "Optional batch ID"}
+            }
+        }
     }
 ]
 
@@ -1012,4 +1114,5 @@ TOOL_DISPATCH = {
     "get_coding_performance": tool_get_coding_performance,
     "get_malpractice_summary": tool_get_malpractice_summary,
     "get_anomaly_results": tool_get_anomaly_results,
+    "get_verbal_batch_performance": tool_get_verbal_batch_performance,
 }

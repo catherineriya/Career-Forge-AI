@@ -398,7 +398,7 @@ class AdaptiveEngine:
         q_query = (
             select(Question)
             .where(Question.topic_id == topic_id)
-            .options(selectinload(Question.options))
+            .options(selectinload(Question.options), selectinload(Question.passage))
         )
         all_topic_questions = (await db.execute(q_query)).scalars().all()
         if not all_topic_questions:

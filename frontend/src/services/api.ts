@@ -8,9 +8,9 @@ import type {
   CodeSubmission, CodingAssessmentDetail, TrainerAnalyticsOverview,
   TrainerStudentProfile, MalpracticeReport, StudentClusterResult,
   PlagiarismReport, AnomalyReport, ChatMessage, AIAssistantResponse,
-  AIAssistantStatus, BatchReadinessReport, StudentReadiness,
+  AIAssistantStatus, BatchReadinessReport,
   AIChatSessionSummary, AIChatSessionDetail,
-  StudentCoachMessage, StudentCoachSessionSummary, StudentCoachSessionDetail, StudentCoachResponse,
+  StudentCoachSessionSummary, StudentCoachSessionDetail, StudentCoachResponse,
 } from '@/types';
 
 const BASE_URL = '/api';

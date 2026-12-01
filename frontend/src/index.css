@@ -4,155 +4,381 @@
 
 @layer base {
   :root {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 215 52% 25%; /* Deep Navy #1E3A5F */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 217 33% 14%; /* Slate Surface #172033 */
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 65%; /* #94A3B8 */
-    --accent: 173 80% 26%; /* Teal #0F766E */
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%; /* #1E293B */
-    --input: 217 33% 17%;
-    --ring: 173 80% 36%;
+    /* Academic Light Theme Design Tokens */
+    --background: #F7F8F6;
+    --background-secondary: #F0F2EF;
+    --card: #FFFFFF;
+    --card-elevated: #FFFFFF;
+    --popover: #FFFFFF;
+    --popover-foreground: #26332E;
+
+    --foreground: #26332E;
+    --foreground-secondary: #69756E;
+    --muted: #F0F2EF;
+    --muted-foreground: #929B94;
+    
+    --border: #E4E8E3;
+    --input: #E4E8E3;
+    --ring: #52796F;
+
+    --primary: #52796F;
+    --primary-hover: #43645C;
+    --primary-foreground: #FFFFFF;
+
+    --secondary: #F0F2EF;
+    --secondary-foreground: #26332E;
+
+    --secondary-accent: #84A98C;
+    --accent-soft: #EAF0EB;
+
+    --success: #63866A;
+    --success-soft: #EEF4F0;
+    --success-foreground: #FFFFFF;
+
+    --warning: #B08B50;
+    --warning-soft: #FAF5ED;
+    --warning-foreground: #FFFFFF;
+
+    --destructive: #B65F5F;
+    --destructive-soft: #FBF0F0;
+    --destructive-foreground: #FFFFFF;
+
     --radius: 0.625rem; /* 10px standard radius */
   }
 
+  .dark {
+    /* Academic Dark Theme Design Tokens */
+    --background: #171B18;
+    --background-secondary: #1E2520;
+    --card: #242C26;
+    --card-elevated: #2A332D;
+    --popover: #242C26;
+    --popover-foreground: #E7ECE8;
+
+    --foreground: #E7ECE8;
+    --foreground-secondary: #AAB5AC;
+    --muted: #1E2520;
+    --muted-foreground: #7F8B82;
+    
+    --border: #354039;
+    --input: #354039;
+    --ring: #91AD9B;
+
+    --primary: #91AD9B;
+    --primary-hover: #A4BEAD;
+    --primary-foreground: #171B18;
+
+    --secondary: #1E2520;
+    --secondary-foreground: #E7ECE8;
+
+    --secondary-accent: #A8BEAD;
+    --accent-soft: #303D34;
+
+    --success: #8EAD91;
+    --success-soft: #243327;
+    --success-foreground: #171B18;
+
+    --warning: #C4A878;
+    --warning-soft: #383024;
+    --warning-foreground: #171B18;
+
+    --destructive: #C98484;
+    --destructive-soft: #382424;
+    --destructive-foreground: #171B18;
+  }
+
   * {
-    @apply border-border;
+    border-color: var(--border);
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-teal-700/30 selection:text-teal-200;
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Inter', sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    color: var(--foreground);
   }
 
   code, pre, .code-font {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
   }
 }
 
 @layer components {
-  /* Clean software surface cards (replaces generic glassmorphism) */
-  .clean-card, .glass-card {
-    @apply bg-card/90 border border-border/80 rounded-xl shadow-card transition-all duration-200;
+  /* Academic Solid Surface Cards */
+  .clean-card, .academic-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   
   .clean-card-hover {
-    @apply hover:border-slate-600/80 hover:shadow-elevated;
+    @apply hover:border-border/80 hover:shadow-sm;
   }
 
-  /* Nav item */
+  /* Academic Navigation Items */
   .nav-item {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150;
-    @apply text-muted-foreground hover:text-foreground hover:bg-secondary/70;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--foreground-secondary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-item:hover {
+    background-color: var(--secondary);
+    color: var(--foreground);
   }
 
   .nav-item.active {
-    @apply text-white bg-navy-700/80 border-l-2 border-teal-500 font-semibold shadow-subtle;
+    background-color: var(--accent-soft);
+    color: var(--primary);
+    font-weight: 600;
+    border-left: 2px solid var(--primary);
   }
 
-  /* Status Badges */
-  .badge-success { @apply inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  .badge-warning { @apply inline-flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/25 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  .badge-error   { @apply inline-flex items-center gap-1 bg-red-500/10 text-red-400 border border-red-500/25 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  .badge-info    { @apply inline-flex items-center gap-1 bg-sky-500/10 text-sky-400 border border-sky-500/25 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  .badge-teal    { @apply inline-flex items-center gap-1 bg-teal-500/10 text-teal-400 border border-teal-500/25 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  .badge-neutral { @apply inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium px-2.5 py-0.5 rounded-md; }
-  
-  /* Legacy alias */
-  .badge-purple  { @apply badge-teal; }
+  /* Restrained Academic Status Badges */
+  .badge-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--success-soft);
+    color: var(--success);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+  }
 
-  /* Professional buttons */
+  .badge-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .badge-error {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--destructive-soft);
+    color: var(--destructive);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .badge-neutral {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--secondary);
+    color: var(--foreground-secondary);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  .badge-primary, .badge-teal, .badge-info, .badge-purple {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--accent-soft);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  /* Academic Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-navy-700 hover:bg-navy-600 text-white font-medium text-xs transition-colors duration-150 border border-navy-600/50 shadow-subtle disabled:opacity-50 disabled:pointer-events-none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.5rem;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+    border: 1px solid transparent;
   }
-
-  .btn-teal {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-medium text-xs transition-colors duration-150 border border-teal-600/50 shadow-subtle disabled:opacity-50 disabled:pointer-events-none;
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-secondary/80 hover:bg-secondary text-foreground font-medium text-xs transition-colors duration-150 border border-border disabled:opacity-50 disabled:pointer-events-none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.5rem;
+    background-color: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--accent-soft);
+  }
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-transparent hover:bg-secondary/60 text-muted-foreground hover:text-foreground font-medium text-xs transition-colors duration-150 border border-border disabled:opacity-50 disabled:pointer-events-none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--foreground-secondary);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--secondary);
+    color: var(--foreground);
   }
 
-  /* Table styles */
-  .cf-table {
-    @apply w-full text-left text-xs border-collapse;
-  }
-  .cf-table th {
-    @apply text-xs font-semibold text-muted-foreground uppercase tracking-wider py-3 px-4 border-b border-border bg-secondary/30;
-  }
-  .cf-table td {
-    @apply py-3.5 px-4 text-xs border-b border-border/60 text-foreground transition-colors;
-  }
-  .cf-table tr:hover td {
-    @apply bg-secondary/20;
-  }
-
-  /* Question options */
-  .option-btn {
-    @apply w-full text-left p-3.5 rounded-xl border border-border bg-card/60 text-xs transition-colors duration-150 hover:bg-secondary/40 hover:border-slate-500/50 cursor-pointer;
-  }
-  .option-btn.selected {
-    @apply bg-navy-800/80 border-teal-500/80 text-white ring-1 ring-teal-500/50 font-medium;
-  }
-  .option-btn.correct {
-    @apply bg-emerald-950/40 border-emerald-500/80 text-emerald-200 ring-1 ring-emerald-500/50;
-  }
-  .option-btn.incorrect {
-    @apply bg-red-950/40 border-red-500/80 text-red-200 ring-1 ring-red-500/50;
-  }
-
-  /* Progress bars */
-  .progress-track {
-    @apply w-full bg-slate-800 rounded-full overflow-hidden;
-  }
-  .progress-fill {
-    @apply h-full rounded-full transition-all duration-300 ease-out;
-  }
-
-  /* Glow button fallback mapped to crisp teal button */
-  .glow-button {
-    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-medium text-xs transition-colors duration-150 border border-teal-600/50 shadow-subtle;
+  /* Fallback aliases to ensure 100% backward-compatibility without glowing effects */
+  .btn-teal, .glow-button {
+    @apply btn-primary;
   }
   .gradient-text {
-    @apply text-foreground font-bold;
+    color: var(--foreground);
+    font-weight: 600;
   }
   .neon-border {
-    @apply border border-border;
+    border: 1px solid var(--border);
+  }
+
+  /* Academic Structured Tables */
+  .cf-table {
+    width: 100%;
+    text-align: left;
+    font-size: 0.75rem;
+    border-collapse: collapse;
+  }
+  .cf-table th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--foreground-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--background-secondary);
+  }
+  .cf-table td {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+  }
+  .cf-table tr:hover td {
+    background-color: var(--secondary);
+  }
+
+  /* Practice Question Options */
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: 0.8125rem;
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .option-btn:hover {
+    background-color: var(--secondary);
+    border-color: var(--secondary-accent);
+  }
+  .option-btn.selected {
+    background-color: var(--accent-soft);
+    border-color: var(--primary);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .option-btn.correct {
+    background-color: var(--success-soft);
+    border-color: var(--success);
+    color: var(--foreground);
+  }
+  .option-btn.incorrect {
+    background-color: var(--destructive-soft);
+    border-color: var(--destructive);
+    color: var(--foreground);
+  }
+
+  /* Minimal Progress Tracks */
+  .progress-track {
+    width: 100%;
+    background-color: var(--secondary);
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background-color: var(--primary);
+    border-radius: 9999px;
+    transition: width 0.3s ease;
   }
 }
 
-/* Custom scrollbars */
+/* Subtle Restrained Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--border);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: var(--muted-foreground);
 }

@@ -7,7 +7,9 @@ import logging
 from typing import Dict, Any, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 from app.models.user import StudentProfile, TopicProgress
+from app.models.content import Topic, Subject
 from app.models.test import TestAttempt, AttemptStatus
 from app.models.coding import CodeSubmission, SubmissionVerdict
 
@@ -55,7 +57,9 @@ async def extract_student_features(db: AsyncSession, student_id: int) -> Dict[st
 
     # 2. Topic Progress (aptitude practice & skill ratings)
     tp_res = await db.execute(
-        select(TopicProgress).where(TopicProgress.student_id == student_id)
+        select(TopicProgress)
+        .where(TopicProgress.student_id == student_id)
+        .options(selectinload(TopicProgress.topic).selectinload(Topic.subject))
     )
     topics = tp_res.scalars().all()
 
@@ -66,6 +70,24 @@ async def extract_student_features(db: AsyncSession, student_id: int) -> Dict[st
         if total_attempted > 0
         else float(profile.aptitude_score or 0.0)
     )
+
+    verbal_topics = [
+        t for t in topics
+        if t.topic and t.topic.subject and t.topic.subject.name == "Verbal Ability"
+    ]
+    v_att = sum(t.questions_attempted for t in verbal_topics)
+    v_corr = sum(t.questions_correct for t in verbal_topics)
+    verbal_accuracy = (
+        round((v_corr / v_att) * 100.0, 1)
+        if v_att > 0
+        else float(getattr(profile, "verbal_score", 0.0) or 0.0)
+    )
+    v_skill = (
+        sum(float(t.skill_rating) for t in verbal_topics) / len(verbal_topics)
+        if verbal_topics
+        else 1000.0
+    )
+    verbal_mastery = round(max(0.0, min(100.0, (v_skill - 800.0) / 7.0)), 1)
 
     avg_skill = (
         sum(float(t.skill_rating) for t in topics) / len(topics)
@@ -171,6 +193,10 @@ async def extract_student_features(db: AsyncSession, student_id: int) -> Dict[st
     }
 
     feature_vector = [feature_map[fn] for fn in FEATURE_NAMES]
+    # Include verbal telemetry in the returned features dict for explainability/analytics
+    # while keeping feature_vector aligned with FEATURE_NAMES for model inference
+    feature_map["verbal_accuracy"] = float(verbal_accuracy)
+    feature_map["verbal_mastery"] = float(verbal_mastery)
     data_points = total_attempted + len(submissions) + len(attempts)
     has_sufficient = data_points >= 2 or profile.total_score > 0
 

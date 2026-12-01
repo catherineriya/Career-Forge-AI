@@ -60,6 +60,7 @@ class StudentProfile(Base):
     total_score: Mapped[float] = mapped_column(Float, default=0.0)
     aptitude_score: Mapped[float] = mapped_column(Float, default=0.0)
     coding_score: Mapped[float] = mapped_column(Float, default=0.0)
+    verbal_score: Mapped[float] = mapped_column(Float, default=0.0)
     streak_days: Mapped[int] = mapped_column(Integer, default=0)
     last_active: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

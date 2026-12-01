@@ -17,7 +17,7 @@ from sqlalchemy.orm import selectinload
 import logging
 
 from app.models.user import StudentProfile, TopicProgress
-from app.models.content import Question, PracticeAttempt
+from app.models.content import Question, PracticeAttempt, Topic, Subject
 from app.models.test import Test, TestAttempt, AttemptStatus, TestType, TestAnswer
 from app.models.coding import CodeSubmission, SubmissionVerdict
 
@@ -133,7 +133,52 @@ async def calculate_student_scores(db: AsyncSession, student_id: int) -> Dict[st
         coding_score = 0.0
     coding_score = min(100.0, max(0.0, coding_score))
 
-    # ──────────────── 5. Overall Score Composite ────────────────
+    # ──────────────── 5. Verbal Ability Score ────────────────
+    verbal_prac_res = await db.execute(
+        select(
+            func.count(PracticeAttempt.id),
+            func.coalesce(func.sum(case((PracticeAttempt.is_correct == True, 1), else_=0)), 0),
+        )
+        .join(Question, Question.id == PracticeAttempt.question_id)
+        .join(Topic, Topic.id == Question.topic_id)
+        .join(Subject, Subject.id == Topic.subject_id)
+        .where(PracticeAttempt.student_id == student_id)
+        .where(Subject.name == "Verbal Ability")
+    )
+    v_tot, v_corr = verbal_prac_res.one()
+    v_tot = v_tot or 0
+    v_corr = v_corr or 0
+    verbal_prac_acc = (float(v_corr) / float(v_tot) * 100.0) if v_tot > 0 else None
+
+    verbal_test_res = await db.execute(
+        select(
+            func.count(TestAnswer.id),
+            func.coalesce(func.sum(case((TestAnswer.is_correct == True, 1), else_=0)), 0),
+        )
+        .join(TestAttempt, TestAttempt.id == TestAnswer.attempt_id)
+        .join(Question, Question.id == TestAnswer.question_id)
+        .join(Topic, Topic.id == Question.topic_id)
+        .join(Subject, Subject.id == Topic.subject_id)
+        .where(TestAttempt.student_id == student_id)
+        .where(TestAttempt.status.in_([AttemptStatus.GRADED, AttemptStatus.TIMED_OUT]))
+        .where(Subject.name == "Verbal Ability")
+    )
+    vt_tot, vt_corr = verbal_test_res.one()
+    vt_tot = vt_tot or 0
+    vt_corr = vt_corr or 0
+    verbal_test_acc = (float(vt_corr) / float(vt_tot) * 100.0) if vt_tot > 0 else None
+
+    if verbal_prac_acc is not None and verbal_test_acc is not None:
+        verbal_score = round(0.4 * verbal_prac_acc + 0.6 * verbal_test_acc, 1)
+    elif verbal_prac_acc is not None:
+        verbal_score = round(verbal_prac_acc, 1)
+    elif verbal_test_acc is not None:
+        verbal_score = round(verbal_test_acc, 1)
+    else:
+        verbal_score = 0.0
+    verbal_score = min(100.0, max(0.0, verbal_score))
+
+    # ──────────────── 6. Overall Score Composite ────────────────
     if aptitude_score > 0.0 and coding_score > 0.0:
         total_score = round(0.5 * aptitude_score + 0.5 * coding_score, 1)
     elif aptitude_score > 0.0:
@@ -144,7 +189,7 @@ async def calculate_student_scores(db: AsyncSession, student_id: int) -> Dict[st
         total_score = 0.0
     total_score = min(100.0, max(0.0, total_score))
 
-    # ──────────────── 6. Total Completed Tests Count ────────────────
+    # ──────────────── 7. Total Completed Tests Count ────────────────
     tt_result = await db.execute(
         select(func.count(TestAttempt.id))
         .where(TestAttempt.student_id == student_id)
@@ -155,6 +200,7 @@ async def calculate_student_scores(db: AsyncSession, student_id: int) -> Dict[st
     return {
         "aptitude_score": aptitude_score,
         "coding_score": coding_score,
+        "verbal_score": verbal_score,
         "total_score": total_score,
         "practice_count": total_prac,
         "tests_taken": tests_taken,
@@ -289,6 +335,7 @@ async def calculate_and_sync_student_scores(db: AsyncSession, profile: StudentPr
 
     profile.aptitude_score = metrics["aptitude_score"]
     profile.coding_score = metrics["coding_score"]
+    profile.verbal_score = metrics["verbal_score"]
     profile.total_score = metrics["total_score"]
 
     await db.commit()

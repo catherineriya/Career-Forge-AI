@@ -23,6 +23,7 @@ class TopicOut(BaseModel):
     id: int
     subject_id: int
     name: str
+    section: Optional[str] = None
     description: Optional[str]
     order_index: int
     total_lessons: Optional[int] = 0
@@ -38,6 +39,13 @@ class LessonOut(BaseModel):
     examples: Optional[str]
     order_index: int
     estimated_minutes: int
+
+
+class PassageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    content: str
 
 
 class QuestionOptionOut(BaseModel):
@@ -56,6 +64,8 @@ class QuestionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     topic_id: Optional[int]
+    passage_id: Optional[int] = None
+    passage: Optional[PassageOut] = None
     text: str
     question_type: QuestionType
     difficulty: DifficultyLevel

@@ -132,22 +132,22 @@ export default function PracticePage() {
   if (questions.length === 0 && !isFinished) {
     return (
       <div className="max-w-md mx-auto py-12 text-center space-y-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-subtle space-y-4">
-          <Brain size={36} className="text-slate-600 mx-auto" />
-          <h3 className="text-base font-semibold text-white">No Practice Questions Available</h3>
-          <p className="text-xs text-slate-400">
+        <div className="bg-card border border-border rounded-xl p-8 shadow-sm space-y-4">
+          <Brain size={36} className="text-muted-text mx-auto" />
+          <h3 className="text-base font-semibold text-primary">No Practice Questions Available</h3>
+          <p className="text-xs text-secondary-text">
             {topicId ? 'No questions found for this topic.' : 'Explore topics in the Learning Hub to start practicing.'}
           </p>
           <div className="flex items-center justify-center gap-2 pt-2">
             <button
               onClick={() => navigate('/student/learn')}
-              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors"
+              className="px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors"
             >
               Browse Curriculum
             </button>
             <button
               onClick={() => navigate('/student/dashboard')}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition-colors"
+              className="px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 text-primary border border-border text-xs transition-colors"
             >
               Dashboard
             </button>
@@ -164,47 +164,47 @@ export default function PracticePage() {
     const accuracy = scoreCount.total > 0 ? Math.round((scoreCount.correct / scoreCount.total) * 100) : 0;
     return (
       <div className="max-w-xl mx-auto py-10">
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center space-y-6 shadow-subtle">
-          <div className="w-14 h-14 rounded-xl bg-navy-800 border border-teal-500/40 flex items-center justify-center mx-auto text-teal-400">
+        <div className="bg-card border border-border rounded-xl p-8 text-center space-y-6 shadow-sm">
+          <div className="w-14 h-14 rounded-xl bg-accent-soft border border-accent/40 flex items-center justify-center mx-auto text-accent">
             <Award size={30} />
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-white font-display">Practice Session Completed</h2>
-            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+            <h2 className="text-xl font-bold text-primary">Practice Session Completed</h2>
+            <p className="text-xs text-secondary-text mt-1 max-w-sm mx-auto">
               You answered {scoreCount.total} questions. Your Elo skill rating and topic accuracy have been recorded.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
-            <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Correct</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">
+            <div className="p-3.5 rounded-lg bg-secondary border border-border text-center">
+              <div className="text-[10px] text-muted-text uppercase font-semibold">Correct</div>
+              <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {scoreCount.correct} / {scoreCount.total}
               </div>
             </div>
-            <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-center">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Accuracy</div>
-              <div className="text-xl font-bold text-teal-400 mt-0.5">{accuracy}%</div>
+            <div className="p-3.5 rounded-lg bg-secondary border border-border text-center">
+              <div className="text-[10px] text-muted-text uppercase font-semibold">Accuracy</div>
+              <div className="text-xl font-bold text-accent mt-0.5">{accuracy}%</div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
               onClick={startSession}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-secondary hover:bg-secondary/80 border border-border text-primary font-medium text-xs transition-colors flex items-center gap-1.5"
             >
               <RotateCcw size={14} /> Practice Again
             </button>
             <button
               onClick={() => navigate('/student/dashboard')}
-              className="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle"
+              className="px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
             >
               Back to Dashboard <ArrowRight size={14} />
             </button>
             <button
               onClick={() => navigate('/student/learn')}
-              className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 text-xs font-medium transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-card hover:bg-secondary text-secondary-text hover:text-primary border border-border text-xs font-medium transition-colors"
             >
               Learning Hub
             </button>
@@ -214,19 +214,21 @@ export default function PracticePage() {
     );
   }
 
+  const hasPassage = Boolean(currentQuestion?.passage);
+
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className={`${hasPassage ? 'max-w-6xl' : 'max-w-3xl'} mx-auto space-y-5 transition-all`}>
       {/* Top Session Bar */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b border-border">
         <button
           onClick={() => navigate('/student/dashboard')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-secondary-text hover:text-primary transition-colors"
         >
           <ArrowLeft size={15} /> Exit Practice
         </button>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono font-medium text-slate-400">
+          <span className="text-xs font-mono font-medium text-secondary-text">
             Question {currentIndex + 1} of {questions.length}
           </span>
           <Badge variant={currentQuestion?.difficulty === 'EASY' ? 'success' : currentQuestion?.difficulty === 'HARD' ? 'error' : 'warning'}>
@@ -236,20 +238,36 @@ export default function PracticePage() {
       </div>
 
       {/* Progress Line */}
-      <div className="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+      <div className="w-full bg-secondary rounded-full h-1 overflow-hidden">
         <div
-          className="bg-teal-500 h-full rounded-full transition-all duration-300"
+          className="bg-accent h-full rounded-full transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      {/* Question Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-7 space-y-6 shadow-subtle">
+      {/* Main Content Layout: Split view when Passage is present */}
+      <div className={hasPassage ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start' : ''}>
+        {hasPassage && currentQuestion?.passage && (
+          <div className="lg:col-span-6 bg-card border border-border rounded-xl p-6 shadow-sm lg:sticky lg:top-6 max-h-[75vh] overflow-y-auto space-y-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-accent">
+              Reading Passage
+            </div>
+            <h3 className="text-base font-bold text-primary leading-snug">
+              {currentQuestion.passage.title}
+            </h3>
+            <div className="text-sm text-secondary-text leading-relaxed whitespace-pre-line font-normal pt-1 border-t border-border/60">
+              {currentQuestion.passage.content}
+            </div>
+          </div>
+        )}
+
+        {/* Question Card */}
+        <div className={`${hasPassage ? 'lg:col-span-6' : ''} bg-card border border-border rounded-xl p-6 sm:p-7 space-y-6 shadow-sm`}>
         <div className="space-y-1.5">
-          <div className="text-[10px] font-bold text-teal-400 uppercase tracking-wider">
+          <div className="text-[10px] font-bold text-accent uppercase tracking-wider">
             {topicId ? 'Topic Practice Question' : 'Adaptive Placement Question'}
           </div>
-          <h2 className="text-base sm:text-lg font-semibold text-white leading-relaxed">
+          <h2 className="text-base sm:text-lg font-semibold text-primary leading-relaxed">
             {currentQuestion?.text}
           </h2>
         </div>
@@ -260,17 +278,17 @@ export default function PracticePage() {
             const isSelected = selectedOptionId === option.id;
             const letter = String.fromCharCode(65 + idx);
 
-            let optionStyle = 'bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/80 hover:text-white hover:border-slate-700';
+            let optionStyle = 'bg-secondary/40 border-border text-primary hover:bg-secondary hover:border-border';
             if (result) {
               if (option.id === result.correct_option_id) {
-                optionStyle = 'bg-emerald-950/40 border-emerald-500/80 text-emerald-200 font-semibold ring-1 ring-emerald-500/40';
+                optionStyle = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/80 text-emerald-900 dark:text-emerald-200 font-semibold ring-1 ring-emerald-500/40';
               } else if (isSelected && !result.is_correct) {
-                optionStyle = 'bg-red-950/40 border-red-500/80 text-red-200 font-semibold ring-1 ring-red-500/40';
+                optionStyle = 'bg-red-50 dark:bg-red-950/40 border-red-500/80 text-red-900 dark:text-red-200 font-semibold ring-1 ring-red-500/40';
               } else {
-                optionStyle = 'bg-slate-950/40 border-slate-900 text-slate-600 opacity-60';
+                optionStyle = 'bg-secondary/20 border-border/50 text-muted-text opacity-60';
               }
             } else if (isSelected) {
-              optionStyle = 'bg-navy-800/90 border-teal-500/80 text-white font-medium ring-1 ring-teal-500/40';
+              optionStyle = 'bg-accent-soft border-accent/80 text-primary font-medium ring-1 ring-accent/40';
             }
 
             return (
@@ -281,17 +299,17 @@ export default function PracticePage() {
                 className={`w-full text-left p-3.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-center justify-between gap-3 ${optionStyle}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-6 h-6 rounded flex items-center justify-center font-mono font-bold text-xs shrink-0 bg-slate-800 text-slate-400 border border-slate-700">
+                  <span className="w-6 h-6 rounded flex items-center justify-center font-mono font-bold text-xs shrink-0 bg-secondary text-secondary-text border border-border">
                     {letter}
                   </span>
                   <span className="leading-snug">{option.text}</span>
                 </div>
 
                 {result && option.id === result.correct_option_id && (
-                  <CheckCircle2 size={17} className="text-emerald-400 shrink-0" />
+                  <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 )}
                 {result && isSelected && !result.is_correct && (
-                  <XCircle size={17} className="text-red-400 shrink-0" />
+                  <XCircle size={17} className="text-red-600 dark:text-red-400 shrink-0" />
                 )}
               </button>
             );
@@ -300,25 +318,25 @@ export default function PracticePage() {
 
         {/* Answer Feedback & Diagnostics */}
         {result && (
-          <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2.5">
+          <div className="p-4 rounded-lg bg-secondary/60 border border-border space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="text-xs font-bold">
                 {result.is_correct ? (
-                  <span className="text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <CheckCircle2 size={15} /> Correct! +{result.points_earned} Points
                   </span>
                 ) : (
-                  <span className="text-red-400 flex items-center gap-1.5">
+                  <span className="text-red-600 dark:text-red-400 flex items-center gap-1.5">
                     <XCircle size={15} /> Incorrect
                   </span>
                 )}
               </div>
 
               {result.new_skill_rating && (
-                <div className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800">
+                <div className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-card text-primary border border-border">
                   Elo: {Math.round(result.new_skill_rating)}{' '}
                   {result.skill_delta !== undefined && (
-                    <span className={result.skill_delta >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                    <span className={result.skill_delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
                       ({result.skill_delta >= 0 ? `+${result.skill_delta}` : result.skill_delta})
                     </span>
                   )}
@@ -327,15 +345,15 @@ export default function PracticePage() {
             </div>
 
             {result.adaptive_message && (
-              <div className="p-2.5 rounded bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
-                <Sparkles size={13} className="text-teal-400 shrink-0" />
+              <div className="p-2.5 rounded bg-card border border-border text-xs text-primary flex items-center gap-2">
+                <Sparkles size={13} className="text-accent shrink-0" />
                 <span>{result.adaptive_message}</span>
               </div>
             )}
 
             {result.explanation && (
-              <p className="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">
-                <strong className="text-slate-300">Explanation: </strong>
+              <p className="text-xs text-secondary-text leading-relaxed pt-1 border-t border-border">
+                <strong className="text-primary">Explanation: </strong>
                 {result.explanation}
               </p>
             )}
@@ -343,29 +361,30 @@ export default function PracticePage() {
         )}
 
         {/* Action Button */}
-        <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-          <div className="text-xs text-slate-500">
-            Points: <span className="font-semibold text-slate-300">{currentQuestion?.points || 1} mark</span>
+        <div className="pt-4 border-t border-border flex items-center justify-between">
+          <div className="text-xs text-secondary-text">
+            Points: <span className="font-semibold text-primary">{currentQuestion?.points || 1} mark</span>
           </div>
 
           {!result ? (
             <button
               onClick={handleCheckAnswer}
               disabled={!selectedOptionId || submitting}
-              className="px-5 py-2 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs transition-colors disabled:opacity-50 shadow-subtle"
+              className="px-5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors disabled:opacity-50 shadow-sm"
             >
               {submitting ? 'Evaluating…' : 'Check Answer'}
             </button>
           ) : (
             <button
               onClick={handleNext}
-              className="px-5 py-2 rounded-lg bg-navy-700 hover:bg-navy-600 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-subtle"
+              className="px-5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
             >
               {currentIndex + 1 < questions.length ? 'Next Question' : 'View Summary'}
               <ArrowRight size={14} />
             </button>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -39,52 +39,52 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 antialiased">
-      <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-navy-800 border border-teal-500/40 rounded-xl text-teal-400 font-bold text-lg shadow-subtle mb-1">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 antialiased transition-colors">
+      <div className="w-full max-w-sm space-y-6">
+        {/* Academic Brand Header */}
+        <div className="text-center space-y-1.5">
+          <div className="inline-flex items-center justify-center w-10 h-10 bg-primary text-primary-foreground rounded-lg font-bold text-base shadow-sm mb-1">
             CF
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white font-display">
+          <h1 className="text-xl font-bold tracking-tight text-foreground">
             CAREERFORGE
           </h1>
-          <p className="text-xs text-slate-400">
-            College Placement Preparation Workspace
+          <p className="text-xs text-foreground-secondary">
+            Placement Readiness & Learning Platform
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-7 sm:p-8 shadow-subtle space-y-5">
+        <div className="bg-card border border-border rounded-xl p-6 sm:p-7 shadow-card space-y-4">
           <div>
-            <h2 className="text-base font-bold text-white">Sign In</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Enter your credentials to access your preparation dashboard
+            <h2 className="text-sm font-semibold text-foreground">Sign In</h2>
+            <p className="text-xs text-foreground-secondary mt-0.5">
+              Enter your credentials to access your workspace
             </p>
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/30 border border-red-500/40 text-red-300 text-xs leading-relaxed">
+            <div className="p-3 rounded-lg bg-destructive-soft border border-destructive/30 text-destructive text-xs leading-relaxed">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block font-semibold mb-1 text-slate-300">Email Address</label>
+              <label className="block font-medium mb-1 text-foreground">Email Address</label>
               <input
                 id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-teal-500 transition-colors"
+                className="w-full px-3 py-2 bg-background border border-border rounded-md text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                 placeholder="candidate@university.edu"
               />
             </div>
 
             <div>
-              <label className="block font-semibold mb-1 text-slate-300">Password</label>
+              <label className="block font-medium mb-1 text-foreground">Password</label>
               <div className="relative">
                 <input
                   id="login-password"
@@ -92,15 +92,15 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-3.5 py-2.5 pr-10 bg-slate-950 border border-slate-800 rounded-lg text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-teal-500 transition-colors"
+                  className="w-full px-3 py-2 pr-9 bg-background border border-border rounded-md text-foreground text-xs placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-secondary hover:text-foreground transition-colors"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
             </div>
@@ -109,17 +109,17 @@ export default function LoginPage() {
               id="login-submit"
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-teal-700 hover:bg-teal-600 text-white font-semibold rounded-lg text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-subtle"
+              className="w-full py-2 bg-primary hover:bg-primary-hover text-primary-foreground font-medium rounded-md text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-sm"
             >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : null}
-              {loading ? 'Authenticating…' : 'Sign In to Workspace'}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : null}
+              {loading ? 'Authenticating…' : 'Sign In'}
             </button>
           </form>
 
           {/* Quick Demo Access */}
-          <div className="pt-4 border-t border-slate-800">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
-              Quick Demo Accounts
+          <div className="pt-3 border-t border-border">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2 text-center">
+              Demo Access
             </p>
             <div className="grid grid-cols-2 gap-2">
               {demoAccounts.map((acc) => (
@@ -127,7 +127,7 @@ export default function LoginPage() {
                   key={acc.label}
                   type="button"
                   onClick={() => { setEmail(acc.email); setPassword(acc.password); }}
-                  className="px-3 py-1.5 text-xs bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg transition-colors font-medium text-center"
+                  className="px-2.5 py-1.5 text-xs bg-secondary hover:bg-accent-soft border border-border text-foreground rounded-md transition-colors font-medium text-center"
                 >
                   Demo {acc.label}
                 </button>
@@ -135,9 +135,9 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="text-center text-xs text-slate-400 pt-1">
+          <p className="text-center text-xs text-foreground-secondary pt-1">
             New candidate?{' '}
-            <Link to="/register" className="text-teal-400 hover:text-teal-300 font-semibold transition-colors">
+            <Link to="/register" className="text-primary hover:underline font-medium transition-colors">
               Create an account
             </Link>
           </p>
