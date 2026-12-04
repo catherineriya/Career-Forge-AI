@@ -10,6 +10,13 @@ import { api } from '@/services/api';
 import type { CodingAssessmentDetail, CodeRunResponse, CodeSubmission } from '@/types';
 import { Badge, LoadingSpinner, useToast } from '@/components/shared';
 import FullscreenBlocker from '@/components/proctoring/FullscreenBlocker';
+import PreExamSystemCheck, { type SystemCheckResult } from '@/components/proctoring/PreExamSystemCheck';
+import ProctoringStatusWidget from '@/components/proctoring/ProctoringStatusWidget';
+import {
+  MultimodalProctoringManager,
+  type ProctoringStatusSnapshot,
+} from '@/services/proctoring/proctoringManager';
+import { stopMediaStream } from '@/services/proctoring/cameraService';
 import { useFullscreen } from '@/hooks/useFullscreen';
 
 interface LanguageOption {
@@ -79,8 +86,14 @@ export default function CodingAssessmentPage() {
   const [activeSubmission, setActiveSubmission] = useState<CodeSubmission | null>(null);
 
   // Proctoring telemetry states
+  const [systemCheckResult, setSystemCheckResult] = useState<SystemCheckResult | null>(null);
+  const [showSystemCheck, setShowSystemCheck] = useState(false);
+  const [proctoringSessionId, setProctoringSessionId] = useState<number | null>(null);
+  const [proctoringStatus, setProctoringStatus] = useState<ProctoringStatusSnapshot | null>(null);
   const [violationCount, setViolationCount] = useState<number>(0);
   const [lastViolationMsg, setLastViolationMsg] = useState<string | null>(null);
+  const proctoringManagerRef = useRef<MultimodalProctoringManager | null>(null);
+  const videoElementRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fullscreen enforcement: enabled ONLY when assessment is active and NOT finalizing
@@ -116,22 +129,77 @@ export default function CodingAssessmentPage() {
     }
   }
 
+  // Cleanup proctoring resources on unmount
+  useEffect(() => {
+    return () => {
+      proctoringManagerRef.current?.stop('COMPONENT_UNMOUNT').catch(() => {});
+      if (systemCheckResult?.stream) {
+        stopMediaStream(systemCheckResult.stream);
+      }
+    };
+  }, [systemCheckResult?.stream]);
+
+  // Initialize MultimodalProctoringManager when session & video element are ready
+  useEffect(() => {
+    if (!proctoringSessionId || !systemCheckResult || proctoringManagerRef.current) return;
+    proctoringManagerRef.current = new MultimodalProctoringManager({
+      sessionId: proctoringSessionId,
+      stream: systemCheckResult.stream,
+      videoElement: videoElementRef.current,
+      cameraStatus: systemCheckResult.cameraStatus,
+      micStatus: systemCheckResult.micStatus,
+      fps: 2,
+      onStatusChange: (snap) => setProctoringStatus(snap),
+      onViolationCountIncrement: () => setViolationCount((prev) => prev + 1),
+    });
+  }, [proctoringSessionId, systemCheckResult]);
+
   async function handleBeginAssessment() {
     if (!agreedToRules) {
       toast('info', 'Please accept the proctoring rules before beginning.');
       return;
     }
     if (!testId) return;
-    await startAssessmentSession(parseInt(testId), selectedLanguage);
+    if (!systemCheckResult) {
+      setShowSystemCheck(true);
+      return;
+    }
+    await startAssessmentSession(parseInt(testId), selectedLanguage, systemCheckResult);
   }
 
-  async function startAssessmentSession(id: number, initialLang: string) {
+  async function handleSystemCheckReady(checkRes: SystemCheckResult) {
+    setSystemCheckResult(checkRes);
+    setShowSystemCheck(false);
+    if (testId) {
+      await startAssessmentSession(parseInt(testId), selectedLanguage, checkRes);
+    }
+  }
+
+  async function startAssessmentSession(id: number, initialLang: string, checkRes?: SystemCheckResult) {
     setIsLoading(true);
     try {
       const data = await api.startCodingAssessment(id);
       setAssessment(data);
       setRemainingSeconds(data.remaining_seconds);
       setSelectedLanguage(initialLang);
+
+      const activeCheck = checkRes || systemCheckResult;
+      if (activeCheck && data.attempt_id) {
+        try {
+          const pSess = await api.startProctoringSession({
+            attempt_id: data.attempt_id,
+            consent_given: activeCheck.consentGiven,
+            camera_status: activeCheck.cameraStatus,
+            mic_status: activeCheck.micStatus,
+            accommodation_requested: activeCheck.accommodationRequested,
+            accommodation_notes: activeCheck.accommodationNotes || undefined,
+            system_check_metadata: activeCheck.systemMetadata,
+          });
+          setProctoringSessionId(pSess.id);
+        } catch (err) {
+          console.warn('Could not start coding proctoring session:', err);
+        }
+      }
 
       const initialCode: Record<number, string> = {};
       const langConfig = SUPPORTED_LANGUAGES.find((l) => l.id === initialLang) || SUPPORTED_LANGUAGES[0];
@@ -289,6 +357,7 @@ export default function CodingAssessmentPage() {
     if (!assessment) return;
     setIsFinalizing(true);
     try {
+      await proctoringManagerRef.current?.stop('ASSESSMENT_COMPLETED');
       await api.finalizeCodingAssessment(assessment.test_id);
       toast('success', 'Assessment finalized and submitted successfully!');
       navigate(`/student/tests/results/${assessment.attempt_id}`);
@@ -341,6 +410,16 @@ export default function CodingAssessmentPage() {
         <LoadingSpinner size="lg" />
         <p className="text-xs text-secondary-text animate-pulse">Initializing Placement Coding Assessment...</p>
       </div>
+    );
+  }
+
+  if (showSystemCheck) {
+    return (
+      <PreExamSystemCheck
+        assessmentTitle="Placement Coding Assessment"
+        onReady={handleSystemCheckReady}
+        onCancel={() => setShowSystemCheck(false)}
+      />
     );
   }
 
@@ -833,6 +912,19 @@ export default function CodingAssessmentPage() {
           )}
         </div>
       </div>
+
+      {/* Compact Distraction-Free Multimodal Proctoring Status */}
+      {systemCheckResult && (
+        <div className="fixed bottom-4 left-4 z-30 w-56 hidden lg:block">
+          <ProctoringStatusWidget
+            stream={systemCheckResult.stream}
+            status={proctoringStatus}
+            onVideoRef={(el) => {
+              videoElementRef.current = el;
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

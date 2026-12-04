@@ -665,3 +665,138 @@ export interface StudentCoachResponse {
   session_id?: number;
   error?: string;
 }
+
+// ─── Multimodal Proctoring Types ──────────────────────────────────────────────
+
+export type ProctoringCategory = 'FACE' | 'GAZE' | 'HEAD_POSE' | 'AUDIO' | 'BROWSER' | 'SYSTEM';
+export type ProctoringSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
+export type ProctoringRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+export type ProctoringReviewStatus = 'PENDING' | 'REVIEWED' | 'INVESTIGATING' | 'RESOLVED' | 'DISMISSED';
+
+export interface ProctoringSession {
+  id: number;
+  attempt_id: number;
+  test_id: number;
+  student_id: number;
+  status: string;
+  consent_given: boolean;
+  consent_timestamp?: string;
+  accommodation_requested: boolean;
+  accommodation_notes?: string;
+  camera_status: string;
+  mic_status: string;
+  face_status: string;
+  started_at: string;
+  ended_at?: string;
+  last_heartbeat_at: string;
+  latest_event_at?: string;
+}
+
+export interface MultimodalEventPayload {
+  client_event_id?: string;
+  event_type: string;
+  category: ProctoringCategory;
+  severity: ProctoringSeverity;
+  duration_seconds: number;
+  confidence?: number;
+  description?: string;
+  event_metadata?: Record<string, unknown>;
+  occurred_at?: string;
+}
+
+export interface ProctoringEventDetail {
+  id: number;
+  attempt_id: number;
+  session_id?: number;
+  event_type: string;
+  category: ProctoringCategory | string;
+  severity: ProctoringSeverity | string;
+  duration_seconds: number;
+  confidence?: number;
+  review_status: ProctoringReviewStatus | string;
+  description?: string;
+  event_metadata?: Record<string, unknown>;
+  occurred_at: string;
+}
+
+export interface ProctoringRiskAssessment {
+  session_id: number;
+  attempt_id: number;
+  risk_score: number;
+  risk_level: ProctoringRiskLevel;
+  review_priority_label: string;
+  signal_breakdown: Record<string, {
+    score: number;
+    count: number;
+    total_duration_seconds: number;
+    high_severity_count: number;
+  }>;
+  contributing_factors: string[];
+  total_events: number;
+  flagged_events: number;
+  updated_at: string;
+}
+
+export interface ProctoringAssessmentSummary {
+  id: number;
+  title: string;
+  test_type: string;
+  status: string;
+  duration_minutes: number;
+  total_attempts: number;
+  proctored_sessions: number;
+  active_sessions: number;
+  high_risk_count: number;
+}
+
+export interface ProctoringAssessmentOverview {
+  assessment_id: number;
+  examination_name: string;
+  test_type: string;
+  duration_minutes: number;
+  total_registered_students: number;
+  active_students: number;
+  completed_assessments: number;
+  proctored_sessions_count: number;
+  students_requiring_review: number;
+  flagged_event_count: number;
+}
+
+export interface LiveProctoredStudent {
+  session_id: number;
+  attempt_id: number;
+  student_id: number;
+  student_name: string;
+  student_email: string;
+  assessment_status: string;
+  session_status: string;
+  camera_status: string;
+  mic_status: string;
+  face_status: string;
+  accommodation_requested: boolean;
+  accommodation_notes?: string;
+  latest_event?: {
+    id: number;
+    event_type: string;
+    category: string;
+    severity: string;
+    occurred_at: string;
+    description?: string;
+  } | null;
+  risk_score: number;
+  risk_level: ProctoringRiskLevel;
+  flagged_events: number;
+  pending_reviews: number;
+  last_activity_at: string;
+}
+
+export interface ProctoringReviewItem {
+  id: number;
+  event_id: number;
+  session_id?: number;
+  reviewer_id: number;
+  reviewer_name?: string;
+  status: ProctoringReviewStatus;
+  notes?: string;
+  reviewed_at: string;
+}

@@ -4,6 +4,13 @@ import api from '@/services/api';
 import type { TestStartResponse } from '@/types';
 import { LoadingSpinner, ErrorState, Badge } from '@/components/shared';
 import FullscreenBlocker from '@/components/proctoring/FullscreenBlocker';
+import PreExamSystemCheck, { type SystemCheckResult } from '@/components/proctoring/PreExamSystemCheck';
+import ProctoringStatusWidget from '@/components/proctoring/ProctoringStatusWidget';
+import {
+  MultimodalProctoringManager,
+  type ProctoringStatusSnapshot,
+} from '@/services/proctoring/proctoringManager';
+import { stopMediaStream } from '@/services/proctoring/cameraService';
 import { useFullscreen } from '@/hooks/useFullscreen';
 import {
   Clock,
@@ -35,8 +42,13 @@ export default function TestSessionPage() {
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [error, setError] = useState('');
 
-  // Proctoring warnings count
+  // Proctoring state & multimodal manager
+  const [systemCheckResult, setSystemCheckResult] = useState<SystemCheckResult | null>(null);
+  const [proctoringSessionId, setProctoringSessionId] = useState<number | null>(null);
+  const [proctoringStatus, setProctoringStatus] = useState<ProctoringStatusSnapshot | null>(null);
   const [warningCount, setWarningCount] = useState(0);
+  const proctoringManagerRef = useRef<MultimodalProctoringManager | null>(null);
+  const videoElementRef = useRef<HTMLVideoElement | null>(null);
   const questionStartTimeRef = useRef<number>(Date.now());
 
   // Fullscreen enforcement — runs only once the test session is live
@@ -58,18 +70,62 @@ export default function TestSessionPage() {
     enabled: !!session && !submitting,
   });
 
+  // Cleanup media & proctoring resources on unmount
   useEffect(() => {
-    if (testId) {
-      startTestSession(parseInt(testId));
-    }
-  }, [testId]);
+    return () => {
+      proctoringManagerRef.current?.stop('COMPONENT_UNMOUNT').catch(() => {});
+      if (systemCheckResult?.stream) {
+        stopMediaStream(systemCheckResult.stream);
+      }
+    };
+  }, [systemCheckResult?.stream]);
 
-  const startTestSession = async (tId: number) => {
+  // Start multimodal local CV + Audio manager once session & video element are mounted
+  useEffect(() => {
+    if (!proctoringSessionId || !systemCheckResult || proctoringManagerRef.current) return;
+    proctoringManagerRef.current = new MultimodalProctoringManager({
+      sessionId: proctoringSessionId,
+      stream: systemCheckResult.stream,
+      videoElement: videoElementRef.current,
+      cameraStatus: systemCheckResult.cameraStatus,
+      micStatus: systemCheckResult.micStatus,
+      fps: 2,
+      onStatusChange: (snap) => setProctoringStatus(snap),
+      onViolationCountIncrement: () => setWarningCount((prev) => prev + 1),
+    });
+  }, [proctoringSessionId, systemCheckResult]);
+
+  const handleSystemCheckReady = async (checkRes: SystemCheckResult) => {
+    setSystemCheckResult(checkRes);
+    if (testId) {
+      await startTestSession(parseInt(testId), checkRes);
+    }
+  };
+
+  const startTestSession = async (tId: number, checkRes?: SystemCheckResult) => {
     setLoading(true);
     setError('');
     try {
       const res = await api.startTest(tId);
       setSession(res);
+
+      const activeCheck = checkRes || systemCheckResult;
+      if (activeCheck) {
+        try {
+          const pSess = await api.startProctoringSession({
+            attempt_id: res.attempt_id,
+            consent_given: activeCheck.consentGiven,
+            camera_status: activeCheck.cameraStatus,
+            mic_status: activeCheck.micStatus,
+            accommodation_requested: activeCheck.accommodationRequested,
+            accommodation_notes: activeCheck.accommodationNotes || undefined,
+            system_check_metadata: activeCheck.systemMetadata,
+          });
+          setProctoringSessionId(pSess.id);
+        } catch (err) {
+          console.warn('Could not initialize multimodal proctoring session:', err);
+        }
+      }
 
       const initialAnswers: Record<number, StudentAnswerState> = {};
       res.questions.forEach((q) => {
@@ -237,6 +293,7 @@ export default function TestSessionPage() {
         time_taken_seconds: a.timeSpentSeconds || 1,
       }));
 
+      await proctoringManagerRef.current?.stop(_isAuto ? 'TIMER_EXPIRED' : 'ASSESSMENT_COMPLETED');
       const res = await api.submitTest(session.attempt_id, payloadAnswers);
       navigate(`/student/tests/results/${res.id || session.attempt_id}`);
     } catch (err: unknown) {
@@ -246,6 +303,15 @@ export default function TestSessionPage() {
     }
   };
 
+  if (!systemCheckResult) {
+    return (
+      <PreExamSystemCheck
+        assessmentTitle="Proctored Placement Assessment"
+        onReady={handleSystemCheckReady}
+        onCancel={() => navigate('/student/tests')}
+      />
+    );
+  }
   if (loading) return <LoadingSpinner size="lg" className="h-[70vh]" />;
   if (error) return <ErrorState message={error} onRetry={() => testId && startTestSession(parseInt(testId))} />;
   if (!session || session.questions.length === 0) {
@@ -419,8 +485,15 @@ export default function TestSessionPage() {
           </div>
         </div>
 
-        {/* Right: Question Palette */}
+        {/* Right: Proctoring Status & Question Palette */}
         <div className="lg:col-span-4 space-y-4">
+          <ProctoringStatusWidget
+            stream={systemCheckResult.stream}
+            status={proctoringStatus}
+            onVideoRef={(el) => {
+              videoElementRef.current = el;
+            }}
+          />
           <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
             <h3 className="font-bold text-xs uppercase tracking-wider text-primary mb-3">
               Question Navigator

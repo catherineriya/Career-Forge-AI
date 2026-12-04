@@ -98,6 +98,9 @@ class TestAttempt(Base):
     test: Mapped["Test"] = relationship(back_populates="attempts")
     answers: Mapped[List["TestAnswer"]] = relationship(back_populates="attempt", cascade="all, delete-orphan")
     proctoring_events: Mapped[List["ProctoringEvent"]] = relationship(back_populates="attempt", cascade="all, delete-orphan")
+    proctoring_session: Mapped[Optional["ProctoringSession"]] = relationship(
+        back_populates="attempt", uselist=False, cascade="all, delete-orphan"
+    )
 
 
 class TestAnswer(Base):
@@ -121,11 +124,21 @@ class ProctoringEvent(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     attempt_id: Mapped[int] = mapped_column(ForeignKey("test_attempts.id", ondelete="CASCADE"), nullable=False, index=True)
-    event_type: Mapped[str] = mapped_column(String(100), nullable=False)  # tab_switch, window_blur, copy, paste, etc.
+    session_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("proctoring_sessions.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    event_type: Mapped[str] = mapped_column(String(100), nullable=False)  # FACE_NOT_DETECTED, GAZE_AWAY_LEFT, tab_switch, etc.
+    category: Mapped[str] = mapped_column(String(40), default="BROWSER", index=True)  # FACE, GAZE, HEAD_POSE, AUDIO, BROWSER, SYSTEM
     severity: Mapped[str] = mapped_column(String(20), default="LOW")  # LOW, MEDIUM, HIGH
+    duration_seconds: Mapped[float] = mapped_column(Float, default=0.0)
+    confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    review_status: Mapped[str] = mapped_column(String(30), default="PENDING", index=True)  # PENDING, REVIEWED, INVESTIGATING, RESOLVED, DISMISSED
+    client_event_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
     description: Mapped[Optional[str]] = mapped_column(Text)
     event_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
 
     # Relationships
     attempt: Mapped["TestAttempt"] = relationship(back_populates="proctoring_events")
+    session: Mapped[Optional["ProctoringSession"]] = relationship(back_populates="events")
+    reviews: Mapped[List["ProctoringReview"]] = relationship(back_populates="event", cascade="all, delete-orphan")

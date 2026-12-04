@@ -222,6 +222,86 @@ class ApiClient {
     });
   }
 
+  async startProctoringSession(payload: {
+    attempt_id: number;
+    consent_given: boolean;
+    camera_status: string;
+    mic_status: string;
+    accommodation_requested?: boolean;
+    accommodation_notes?: string;
+    system_check_metadata?: Record<string, unknown>;
+  }) {
+    const res = await this.client.post('/proctoring/sessions/start', payload);
+    return res.data;
+  }
+
+  async sendProctoringEvents(
+    sessionId: number,
+    payload: {
+      events: Array<Record<string, unknown>>;
+      camera_status?: string;
+      mic_status?: string;
+      face_status?: string;
+    }
+  ) {
+    const res = await this.client.post(`/proctoring/sessions/${sessionId}/events`, payload);
+    return res.data;
+  }
+
+  async sendProctoringHeartbeat(
+    sessionId: number,
+    payload: { camera_status?: string; mic_status?: string; face_status?: string }
+  ) {
+    const res = await this.client.post(`/proctoring/sessions/${sessionId}/heartbeat`, payload);
+    return res.data;
+  }
+
+  async endProctoringSession(
+    sessionId: number,
+    payload?: { reason?: string; camera_status?: string; mic_status?: string }
+  ) {
+    const res = await this.client.post(`/proctoring/sessions/${sessionId}/end`, payload || {});
+    return res.data;
+  }
+
+  async getProctoredAssessments() {
+    const res = await this.client.get('/proctoring/assessments');
+    return res.data;
+  }
+
+  async getProctoringOverview(assessmentId: number) {
+    const res = await this.client.get(`/proctoring/assessments/${assessmentId}/overview`);
+    return res.data;
+  }
+
+  async getProctoringLiveStudents(assessmentId: number) {
+    const res = await this.client.get(`/proctoring/assessments/${assessmentId}/live`);
+    return res.data;
+  }
+
+  async getProctoringSessionEvents(
+    sessionId: number,
+    params?: { category?: string; severity?: string; review_status?: string; include_informational?: boolean }
+  ) {
+    const res = await this.client.get(`/proctoring/sessions/${sessionId}/events`, { params });
+    return res.data;
+  }
+
+  async getProctoringSessionRisk(sessionId: number) {
+    const res = await this.client.get(`/proctoring/sessions/${sessionId}/risk`);
+    return res.data;
+  }
+
+  async reviewProctoringEvent(eventId: number, status: string, notes?: string) {
+    const res = await this.client.post(`/proctoring/events/${eventId}/review`, { status, notes });
+    return res.data;
+  }
+
+  async getEventReviewHistory(eventId: number) {
+    const res = await this.client.get(`/proctoring/events/${eventId}/reviews`);
+    return res.data;
+  }
+
   // ── Trainer ───────────────────────────────────────────────────────────────
 
   async getTrainerDashboard(): Promise<TrainerDashboard> {

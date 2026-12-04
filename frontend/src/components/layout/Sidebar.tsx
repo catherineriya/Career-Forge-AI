@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, BookOpen, Target, ClipboardList,
   BarChart3, Users, LogOut, Code2, Sparkles,
-  GraduationCap, Briefcase
+  GraduationCap, Briefcase, ShieldCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -56,6 +56,7 @@ const TRAINER_SECTIONS: NavSection[] = [
     title: 'ANALYTICS',
     items: [
       { to: '/trainer/analytics', icon: <BarChart3 size={15} />, label: 'Performance Analytics' },
+      { to: '/trainer/proctoring', icon: <ShieldCheck size={15} />, label: 'Live Proctoring' },
       { to: '/trainer/assistant', icon: <Sparkles size={15} />, label: 'AI Trainer Assistant' },
     ],
   },
