@@ -31,6 +31,9 @@ class ProctoringSessionOut(BaseModel):
     camera_status: str
     mic_status: str
     face_status: str
+    calibration_status: str = "NOT_CALIBRATED"
+    calibration_quality: Optional[float] = None
+    gaze_heatmap: Optional[Dict[str, Any]] = None
     started_at: datetime
     ended_at: Optional[datetime] = None
     last_heartbeat_at: datetime
@@ -47,6 +50,15 @@ class ProctoringHeartbeat(BaseModel):
     camera_status: Optional[str] = Field(default=None, max_length=30)
     mic_status: Optional[str] = Field(default=None, max_length=30)
     face_status: Optional[str] = Field(default=None, max_length=30)
+
+
+class GazeSummaryUpdate(BaseModel):
+    calibration_status: Optional[str] = Field(default=None, max_length=30)
+    calibration_quality: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    total_valid_tracking_seconds: float = Field(default=0.0, ge=0.0)
+    gaze_change_count: int = Field(default=0, ge=0)
+    sustained_deviation_count: int = Field(default=0, ge=0)
+    zones: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
 
 
 class MultimodalEventItem(BaseModel):

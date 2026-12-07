@@ -766,13 +766,29 @@ export interface LiveProctoredStudent {
   session_id: number;
   attempt_id: number;
   student_id: number;
+  roll_number?: string | null;
   student_name: string;
   student_email: string;
   assessment_status: string;
+  score?: number | null;
+  max_score?: number | null;
+  percentage?: number | null;
+  submitted_at?: string | null;
+  time_taken_seconds?: number | null;
+  review_status?: string;
   session_status: string;
   camera_status: string;
   mic_status: string;
   face_status: string;
+  calibration_status?: string;
+  calibration_quality?: number;
+  gaze_heatmap?: {
+    total_valid_tracking_seconds: number;
+    gaze_change_count: number;
+    sustained_deviation_count: number;
+    zones: Record<string, { dwell_seconds: number; sample_count: number; percentage: number }>;
+    updated_at?: string;
+  };
   accommodation_requested: boolean;
   accommodation_notes?: string;
   latest_event?: {

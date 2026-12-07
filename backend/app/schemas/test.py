@@ -20,6 +20,23 @@ class TestCreate(BaseModel):
     randomize_questions: bool = True
     show_results_immediately: bool = False
     question_ids: List[int] = []
+    coding_question_ids: List[int] = []
+    scheduled_at: Optional[datetime] = None
+
+
+class TestUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=2, max_length=255)
+    description: Optional[str] = None
+    test_type: Optional[TestType] = None
+    batch_id: Optional[int] = None
+    duration_minutes: Optional[int] = Field(default=None, ge=5, le=360)
+    total_marks: Optional[int] = Field(default=None, ge=1)
+    passing_marks: Optional[int] = Field(default=None, ge=0)
+    instructions: Optional[str] = None
+    randomize_questions: Optional[bool] = None
+    show_results_immediately: Optional[bool] = None
+    question_ids: Optional[List[int]] = None
+    coding_question_ids: Optional[List[int]] = None
     scheduled_at: Optional[datetime] = None
 
 

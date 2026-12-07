@@ -42,6 +42,9 @@ class ProctoringSession(Base):
     camera_status: Mapped[str] = mapped_column(String(30), default="NOT_STARTED")
     mic_status: Mapped[str] = mapped_column(String(30), default="NOT_STARTED")
     face_status: Mapped[str] = mapped_column(String(30), default="UNKNOWN")
+    calibration_status: Mapped[str] = mapped_column(String(30), default="NOT_CALIBRATED")  # CALIBRATED, LOW_QUALITY, FAILED, SKIPPED, NOT_CALIBRATED
+    calibration_quality: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    gaze_heatmap: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     system_check_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

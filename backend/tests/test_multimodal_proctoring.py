@@ -154,6 +154,22 @@ async def test_multimodal_proctoring_end_to_end():
         assert batch_res.json()["ingested"] == 2
         assert batch_res.json()["deduplicated"] == 1
 
+        # 3b. Submit summarized 9-zone gaze heatmap & calibration metadata
+        gaze_sum_res = await client.post(f"/api/proctoring/sessions/{session_id}/gaze-summary", json={
+            "calibration_status": "CALIBRATED",
+            "calibration_quality": 0.84,
+            "total_valid_tracking_seconds": 120.5,
+            "gaze_change_count": 14,
+            "sustained_deviation_count": 1,
+            "zones": {
+                "center": {"dwell_seconds": 85.0, "sample_count": 170, "percentage": 70.5},
+                "top-left": {"dwell_seconds": 15.0, "sample_count": 30, "percentage": 12.4},
+                "middle-right": {"dwell_seconds": 20.5, "sample_count": 41, "percentage": 17.1},
+            },
+        }, headers=st_headers)
+        assert gaze_sum_res.status_code == 200
+        assert gaze_sum_res.json()["calibration_status"] == "CALIBRATED"
+
         # 4. Student cannot access trainer proctoring endpoints (RBAC)
         forbidden = await client.get(f"/api/proctoring/assessments/{test_id}/live", headers=st_headers)
         assert forbidden.status_code == 403
@@ -166,7 +182,11 @@ async def test_multimodal_proctoring_end_to_end():
         live_res = await client.get(f"/api/proctoring/assessments/{test_id}/live", headers=tr_headers)
         assert live_res.status_code == 200
         live_students = live_res.json()["students"]
-        assert any(s["session_id"] == session_id for s in live_students)
+        matched_student = next((s for s in live_students if s["session_id"] == session_id), None)
+        assert matched_student is not None
+        assert matched_student["calibration_status"] == "CALIBRATED"
+        assert matched_student["calibration_quality"] == 0.84
+        assert matched_student["gaze_heatmap"]["total_valid_tracking_seconds"] == 120.5
 
         ev_res = await client.get(
             f"/api/proctoring/sessions/{session_id}/events?category=FACE",

@@ -12,14 +12,14 @@ from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
 import logging
 
 from app.db.database import get_db, AsyncSessionLocal
 from app.api.deps import get_student_profile, get_trainer_profile
 from app.core.security import decode_token
-from app.models.user import StudentProfile, TrainerProfile, User, UserRole, BatchMembership
+from app.models.user import StudentProfile, TrainerProfile, User, UserRole, Batch, BatchMembership
 from app.models.test import TestAttempt, ProctoringEvent, AttemptStatus, Test
 from app.models.proctoring import ProctoringSession, ProctoringRiskAssessment, ProctoringReview
 from app.schemas.test import ProctoringEventCreate
@@ -28,6 +28,7 @@ from app.schemas.proctoring import (
     ProctoringSessionOut,
     ProctoringSessionEnd,
     ProctoringHeartbeat,
+    GazeSummaryUpdate,
     ProctoringBatchEventsIn,
     MultimodalEventItem,
     ProctoringEventDetailOut,
@@ -310,6 +311,40 @@ async def session_heartbeat(
     return {"ok": True, "last_heartbeat_at": session.last_heartbeat_at}
 
 
+@router.post("/sessions/{session_id}/gaze-summary")
+async def update_session_gaze_summary(
+    session_id: int,
+    payload: GazeSummaryUpdate,
+    profile: StudentProfile = Depends(get_student_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    """Stores summarized 9-zone gaze distribution & calibration metadata (no raw media)."""
+    res = await db.execute(
+        select(ProctoringSession)
+        .where(ProctoringSession.id == session_id)
+        .where(ProctoringSession.student_id == profile.id)
+    )
+    session = res.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Proctoring session not found or unauthorized")
+
+    if payload.calibration_status:
+        session.calibration_status = payload.calibration_status.upper()
+    if payload.calibration_quality is not None:
+        session.calibration_quality = round(float(payload.calibration_quality), 3)
+
+    session.gaze_heatmap = {
+        "total_valid_tracking_seconds": round(payload.total_valid_tracking_seconds, 1),
+        "gaze_change_count": payload.gaze_change_count,
+        "sustained_deviation_count": payload.sustained_deviation_count,
+        "zones": payload.zones,
+        "updated_at": now_utc().isoformat(),
+    }
+    session.last_heartbeat_at = now_utc()
+    await db.commit()
+    return {"ok": True, "calibration_status": session.calibration_status}
+
+
 @router.post("/sessions/{session_id}/end", response_model=ProctoringSessionOut)
 async def end_proctoring_session(
     session_id: int,
@@ -448,7 +483,12 @@ async def list_trainer_proctored_assessments(
 
     query = select(Test).order_by(Test.created_at.desc())
     if user.role != UserRole.ADMIN:
-        query = query.where(Test.created_by == profile.user_id)
+        b_res = await db.execute(select(Batch.id).where(Batch.trainer_id == profile.id))
+        trainer_batch_ids = [b for b in b_res.scalars().all()]
+        if trainer_batch_ids:
+            query = query.where(or_(Test.created_by == profile.user_id, Test.batch_id.in_(trainer_batch_ids)))
+        else:
+            query = query.where(Test.created_by == profile.user_id)
     tests = list((await db.execute(query)).scalars().all())
 
     out = []
@@ -573,17 +613,34 @@ async def get_assessment_live_monitoring(
             sorted(s.events, key=lambda x: x.occurred_at, reverse=True)[0] if s.events else None
         )
         risk = s.risk_assessment
+        pending_reviews = sum(
+            1 for e in s.events
+            if e.review_status == "PENDING" and e.event_type.upper() not in INFORMATIONAL_EVENTS
+        )
+        time_taken_seconds = None
+        if s.attempt and s.attempt.started_at and s.attempt.submitted_at:
+            time_taken_seconds = max(0, int((s.attempt.submitted_at - s.attempt.started_at).total_seconds()))
+
         rows.append({
             "session_id": s.id,
             "attempt_id": s.attempt_id,
             "student_id": s.student_id,
+            "roll_number": f"STU-{s.student_id:04d}",
             "student_name": student_name,
             "student_email": student_email,
             "assessment_status": s.attempt.status.value if s.attempt else s.status,
+            "score": s.attempt.score if s.attempt else None,
+            "max_score": s.attempt.max_score if s.attempt else None,
+            "percentage": s.attempt.percentage if s.attempt else None,
+            "submitted_at": s.attempt.submitted_at if s.attempt else None,
+            "time_taken_seconds": time_taken_seconds,
             "session_status": s.status,
             "camera_status": s.camera_status,
             "mic_status": s.mic_status,
             "face_status": s.face_status,
+            "calibration_status": s.calibration_status,
+            "calibration_quality": s.calibration_quality,
+            "gaze_heatmap": s.gaze_heatmap,
             "accommodation_requested": s.accommodation_requested,
             "accommodation_notes": s.accommodation_notes,
             "latest_event": {
@@ -597,10 +654,8 @@ async def get_assessment_live_monitoring(
             "risk_score": risk.risk_score if risk else 0.0,
             "risk_level": risk.risk_level if risk else "LOW",
             "flagged_events": risk.flagged_events if risk else 0,
-            "pending_reviews": sum(
-                1 for e in s.events
-                if e.review_status == "PENDING" and e.event_type.upper() not in INFORMATIONAL_EVENTS
-            ),
+            "pending_reviews": pending_reviews,
+            "review_status": "PENDING" if pending_reviews > 0 else ("REVIEWED" if non_info else "CLEAR"),
             "last_activity_at": s.last_heartbeat_at,
         })
 

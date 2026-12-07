@@ -5,17 +5,19 @@ from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
 from app.db.database import get_db
 from app.api.deps import get_trainer_profile
-from app.models.user import TrainerProfile, Batch, BatchMembership, StudentProfile, User, TopicProgress
-from app.models.test import Test, TestAttempt, TestQuestion, TestStatus, AttemptStatus, ProctoringEvent
+from app.models.user import TrainerProfile, Batch, BatchMembership, StudentProfile, User, TopicProgress, UserRole
+from app.models.test import Test, TestAttempt, TestAnswer, TestQuestion, TestStatus, TestType, AttemptStatus, ProctoringEvent
 from app.models.content import Question, QuestionOption, Subject, Topic, Lesson
+from app.models.coding import CodingQuestion, CodeSubmission
+from app.models.proctoring import ProctoringSession, ProctoringRiskAssessment
 from app.models.chat import AIChatSession, AIChatMessage
 
 from app.schemas.auth import BatchOut, BatchCreate
-from app.schemas.test import TestCreate, TestOut, ProctoringEventOut
+from app.schemas.test import TestCreate, TestUpdate, TestOut, ProctoringEventOut
 from pydantic import BaseModel, ConfigDict
 from app.core.config import settings
 from app.services.ai.assistant import process_trainer_query, AssistantResponse, ChatMessage
@@ -218,11 +220,19 @@ async def list_tests(
     profile: TrainerProfile = Depends(get_trainer_profile),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(
-        select(Test)
-        .where(Test.created_by == profile.user_id)
-        .order_by(Test.created_at.desc())
-    )
+    user_res = await db.execute(select(User).where(User.id == profile.user_id))
+    user = user_res.scalar_one()
+
+    query = select(Test).order_by(Test.created_at.desc())
+    if user.role != UserRole.ADMIN:
+        batch_res = await db.execute(select(Batch.id).where(Batch.trainer_id == profile.id))
+        trainer_batch_ids = [b for b in batch_res.scalars().all()]
+        if trainer_batch_ids:
+            query = query.where(or_(Test.created_by == profile.user_id, Test.batch_id.in_(trainer_batch_ids)))
+        else:
+            query = query.where(Test.created_by == profile.user_id)
+
+    result = await db.execute(query)
     tests = result.scalars().all()
     out = []
     for t in tests:
@@ -274,9 +284,16 @@ async def create_test(
         if q.scalar_one_or_none():
             db.add(TestQuestion(test_id=test.id, question_id=qid, order_index=i, marks=1))
 
+    offset = len(payload.question_ids)
+    for j, cqid in enumerate(payload.coding_question_ids):
+        cq = await db.execute(select(CodingQuestion).where(CodingQuestion.id == cqid))
+        if cq.scalar_one_or_none():
+            db.add(TestQuestion(test_id=test.id, coding_question_id=cqid, order_index=offset + j, marks=10))
+
     await db.commit()
     await db.refresh(test)
 
+    total_q = len(payload.question_ids) + len(payload.coding_question_ids)
     return TestOut(
         id=test.id, title=test.title, description=test.description,
         test_type=test.test_type, status=test.status, batch_id=test.batch_id,
@@ -285,8 +302,152 @@ async def create_test(
         randomize_questions=test.randomize_questions,
         show_results_immediately=test.show_results_immediately,
         scheduled_at=test.scheduled_at, created_at=test.created_at,
-        question_count=len(payload.question_ids),
+        question_count=total_q,
     )
+
+
+@router.get("/tests/{test_id}")
+async def get_test_detail(
+    test_id: int,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    test = await _get_trainer_test(db, test_id, profile.user_id)
+    tq_res = await db.execute(
+        select(TestQuestion)
+        .where(TestQuestion.test_id == test.id)
+        .options(
+            selectinload(TestQuestion.question).selectinload(Question.topic),
+            selectinload(TestQuestion.coding_question),
+        )
+        .order_by(TestQuestion.order_index)
+    )
+    tqs = tq_res.scalars().all()
+
+    batch_name = None
+    if test.batch_id:
+        b_res = await db.execute(select(Batch.name).where(Batch.id == test.batch_id))
+        batch_name = b_res.scalar_one_or_none()
+
+    questions_list = []
+    coding_questions_list = []
+    for tq in tqs:
+        if tq.question:
+            questions_list.append({
+                "test_question_id": tq.id,
+                "id": tq.question.id,
+                "text": tq.question.text,
+                "difficulty": tq.question.difficulty.value,
+                "topic_name": tq.question.topic.name if tq.question.topic else None,
+                "marks": tq.marks,
+                "order_index": tq.order_index,
+            })
+        elif tq.coding_question:
+            coding_questions_list.append({
+                "test_question_id": tq.id,
+                "id": tq.coding_question.id,
+                "title": tq.coding_question.title,
+                "difficulty": tq.coding_question.difficulty.value if hasattr(tq.coding_question.difficulty, "value") else str(tq.coding_question.difficulty),
+                "marks": tq.marks,
+                "order_index": tq.order_index,
+            })
+
+    return {
+        "id": test.id,
+        "title": test.title,
+        "description": test.description,
+        "test_type": test.test_type.value,
+        "status": test.status.value,
+        "batch_id": test.batch_id,
+        "batch_name": batch_name,
+        "duration_minutes": test.duration_minutes,
+        "total_marks": test.total_marks,
+        "passing_marks": test.passing_marks,
+        "instructions": test.instructions,
+        "randomize_questions": test.randomize_questions,
+        "show_results_immediately": test.show_results_immediately,
+        "scheduled_at": test.scheduled_at,
+        "created_at": test.created_at,
+        "question_count": len(tqs),
+        "questions": questions_list,
+        "coding_questions": coding_questions_list,
+    }
+
+
+@router.put("/tests/{test_id}", response_model=TestOut)
+async def update_test(
+    test_id: int,
+    payload: TestUpdate,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    test = await _get_trainer_test(db, test_id, profile.user_id)
+
+    if payload.batch_id is not None:
+        if payload.batch_id == 0:
+            test.batch_id = None
+        else:
+            await _get_trainer_batch(db, payload.batch_id, profile.id)
+            test.batch_id = payload.batch_id
+
+    for field in [
+        "title", "description", "test_type", "duration_minutes",
+        "total_marks", "passing_marks", "instructions",
+        "randomize_questions", "show_results_immediately", "scheduled_at",
+    ]:
+        val = getattr(payload, field)
+        if val is not None:
+            setattr(test, field, val)
+
+    # Replace question associations if question_ids or coding_question_ids provided
+    if payload.question_ids is not None or payload.coding_question_ids is not None:
+        existing_tqs = (await db.execute(select(TestQuestion).where(TestQuestion.test_id == test.id))).scalars().all()
+        for tq in existing_tqs:
+            if payload.question_ids is not None and tq.question_id is not None:
+                await db.delete(tq)
+            elif payload.coding_question_ids is not None and tq.coding_question_id is not None:
+                await db.delete(tq)
+        await db.flush()
+
+        if payload.question_ids is not None:
+            for i, qid in enumerate(payload.question_ids):
+                q = await db.execute(select(Question).where(Question.id == qid))
+                if q.scalar_one_or_none():
+                    db.add(TestQuestion(test_id=test.id, question_id=qid, order_index=i, marks=1))
+
+        if payload.coding_question_ids is not None:
+            offset = len(payload.question_ids or [])
+            for j, cqid in enumerate(payload.coding_question_ids):
+                cq = await db.execute(select(CodingQuestion).where(CodingQuestion.id == cqid))
+                if cq.scalar_one_or_none():
+                    db.add(TestQuestion(test_id=test.id, coding_question_id=cqid, order_index=offset + j, marks=10))
+
+    await db.commit()
+    await db.refresh(test)
+
+    q_count = (await db.execute(select(func.count(TestQuestion.id)).where(TestQuestion.test_id == test.id))).scalar() or 0
+    return TestOut(
+        id=test.id, title=test.title, description=test.description,
+        test_type=test.test_type, status=test.status, batch_id=test.batch_id,
+        duration_minutes=test.duration_minutes, total_marks=test.total_marks,
+        passing_marks=test.passing_marks, instructions=test.instructions,
+        randomize_questions=test.randomize_questions,
+        show_results_immediately=test.show_results_immediately,
+        scheduled_at=test.scheduled_at, created_at=test.created_at,
+        question_count=q_count,
+    )
+
+
+@router.delete("/tests/{test_id}")
+async def delete_test(
+    test_id: int,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    test = await _get_trainer_test(db, test_id, profile.user_id)
+    await db.delete(test)
+    await db.commit()
+    return {"message": "Assessment deleted"}
 
 
 @router.post("/tests/{test_id}/publish")
@@ -296,9 +457,81 @@ async def publish_test(
     db: AsyncSession = Depends(get_db),
 ):
     test = await _get_trainer_test(db, test_id, profile.user_id)
+    if not test.title or test.duration_minutes <= 0 or test.total_marks <= 0:
+        raise HTTPException(status_code=400, detail="Assessment requires a valid title, duration, and total marks before publishing.")
+
+    q_count = (await db.execute(select(func.count(TestQuestion.id)).where(TestQuestion.test_id == test.id))).scalar() or 0
+    if test.test_type in (TestType.CODING, TestType.MIXED) and q_count == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Please add at least one question before publishing a Coding or Mixed assessment.",
+        )
+
     test.status = TestStatus.PUBLISHED
     await db.commit()
-    return {"message": "Test published"}
+    return {"message": "Test published", "question_count": q_count}
+
+
+@router.get("/tests/{test_id}/overview")
+async def test_overview(
+    test_id: int,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    test = await _get_trainer_test(db, test_id, profile.user_id)
+
+    assigned_count = 0
+    if test.batch_id:
+        assigned_count = (
+            await db.execute(
+                select(func.count(BatchMembership.id))
+                .where(BatchMembership.batch_id == test.batch_id, BatchMembership.is_active == True)
+            )
+        ).scalar() or 0
+
+    att_res = await db.execute(select(TestAttempt).where(TestAttempt.test_id == test_id))
+    attempts = list(att_res.scalars().all())
+    started_students = {a.student_id for a in attempts}
+    submitted_attempts = [
+        a for a in attempts if a.status in (AttemptStatus.GRADED, AttemptStatus.SUBMITTED, AttemptStatus.TIMED_OUT)
+    ]
+    submitted_students = {a.student_id for a in submitted_attempts}
+
+    if assigned_count == 0:
+        assigned_count = len(started_students)
+
+    scores = [float(a.score) for a in submitted_attempts if a.score is not None]
+    avg_score = round(sum(scores) / len(scores), 2) if scores else 0.0
+    high_score = round(max(scores), 2) if scores else 0.0
+    low_score = round(min(scores), 2) if scores else 0.0
+    completion_pct = round((len(submitted_students) / assigned_count) * 100, 1) if assigned_count > 0 else 0.0
+
+    sess_res = await db.execute(
+        select(ProctoringSession)
+        .where(ProctoringSession.test_id == test_id)
+        .options(selectinload(ProctoringSession.risk_assessment))
+    )
+    sessions = list(sess_res.scalars().all())
+    sessions_requiring_review = sum(
+        1 for s in sessions if s.risk_assessment and s.risk_assessment.risk_level in ("MEDIUM", "HIGH")
+    )
+
+    return {
+        "test_id": test.id,
+        "title": test.title,
+        "test_type": test.test_type.value,
+        "total_marks": test.total_marks,
+        "passing_marks": test.passing_marks,
+        "total_assigned": assigned_count,
+        "students_started": len(started_students),
+        "students_submitted": len(submitted_students),
+        "students_not_started": max(0, assigned_count - len(started_students)),
+        "average_score": avg_score,
+        "highest_score": high_score,
+        "lowest_score": low_score,
+        "completion_percentage": completion_pct,
+        "sessions_requiring_review": sessions_requiring_review,
+    }
 
 
 @router.get("/tests/{test_id}/results")
@@ -311,12 +544,15 @@ async def test_results(
     result = await db.execute(
         select(TestAttempt)
         .where(TestAttempt.test_id == test_id)
-        .where(TestAttempt.status.in_([AttemptStatus.GRADED, AttemptStatus.TIMED_OUT]))
-        .options(selectinload(TestAttempt.test))
+        .options(
+            selectinload(TestAttempt.test),
+            selectinload(TestAttempt.proctoring_session).selectinload(ProctoringSession.risk_assessment),
+            selectinload(TestAttempt.proctoring_events),
+        )
+        .order_by(TestAttempt.id.desc())
     )
     attempts = result.scalars().all()
 
-    # Get student names
     out = []
     for a in attempts:
         student = await db.execute(
@@ -325,24 +561,183 @@ async def test_results(
         )
         s = student.scalar_one_or_none()
 
-        # Proctoring summary
-        pc = await db.execute(
-            select(func.count(ProctoringEvent.id)).where(ProctoringEvent.attempt_id == a.id)
-        )
-        violation_count = pc.scalar() or 0
+        ps = a.proctoring_session
+        risk = ps.risk_assessment if ps else None
+        events = list(a.proctoring_events or [])
+        flagged_events = [
+            e for e in events
+            if e.event_type.upper() not in {"FACE_PRESENT", "ADDITIONAL_FACE_DISAPPEARED", "MICROPHONE_ACTIVE", "SESSION_STARTED"}
+        ]
+        pending_reviews = sum(1 for e in flagged_events if (e.review_status or "PENDING") == "PENDING")
+        review_status = "PENDING" if pending_reviews > 0 else ("REVIEWED" if flagged_events else "CLEAR")
+
+        time_taken_seconds = None
+        if a.started_at and a.submitted_at:
+            time_taken_seconds = max(0, int((a.submitted_at - a.started_at).total_seconds()))
 
         out.append({
             "attempt_id": a.id,
             "student_id": a.student_id,
-            "student_name": s.user.full_name if s else "Unknown",
+            "roll_number": f"STU-{a.student_id:04d}",
+            "student_name": s.user.full_name if s and s.user else "Unknown",
+            "student_email": s.user.email if s and s.user else "",
+            "assessment_title": a.test.title if a.test else "",
             "score": a.score,
             "max_score": a.max_score,
             "percentage": a.percentage,
             "status": a.status.value,
+            "started_at": a.started_at,
             "submitted_at": a.submitted_at,
-            "violation_count": violation_count,
+            "time_taken_seconds": time_taken_seconds,
+            "violation_count": len(flagged_events),
+            "proctoring_session_id": ps.id if ps else None,
+            "proctoring_status": ps.status if ps else "NOT_STARTED",
+            "risk_level": risk.risk_level if risk else "LOW",
+            "risk_score": risk.risk_score if risk else 0.0,
+            "review_status": review_status,
         })
     return out
+
+
+@router.get("/tests/{test_id}/attempts/{attempt_id}")
+async def get_trainer_attempt_detail(
+    test_id: int,
+    attempt_id: int,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    test = await _get_trainer_test(db, test_id, profile.user_id)
+    att_res = await db.execute(
+        select(TestAttempt)
+        .where(TestAttempt.id == attempt_id, TestAttempt.test_id == test_id)
+        .options(
+            selectinload(TestAttempt.answers),
+            selectinload(TestAttempt.proctoring_session).selectinload(ProctoringSession.risk_assessment),
+            selectinload(TestAttempt.proctoring_events),
+        )
+    )
+    attempt = att_res.scalar_one_or_none()
+    if not attempt:
+        raise HTTPException(status_code=404, detail="Submission attempt not found")
+
+    st_res = await db.execute(
+        select(StudentProfile)
+        .where(StudentProfile.id == attempt.student_id)
+        .options(selectinload(StudentProfile.user))
+    )
+    student = st_res.scalar_one_or_none()
+
+    # Load MCQ answers with question text & correct options
+    mcq_answers = []
+    correct_count = 0
+    for ans in attempt.answers:
+        q_res = await db.execute(
+            select(Question)
+            .where(Question.id == ans.question_id)
+            .options(selectinload(Question.options))
+        )
+        q = q_res.scalar_one_or_none()
+        selected_opt = next((o for o in q.options if o.id == ans.selected_option_id), None) if q else None
+        correct_opt = next((o for o in q.options if o.is_correct), None) if q else None
+        if ans.is_correct:
+            correct_count += 1
+        mcq_answers.append({
+            "question_id": ans.question_id,
+            "question_text": q.text if q else f"Question #{ans.question_id}",
+            "selected_option": selected_opt.text if selected_opt else None,
+            "correct_option": correct_opt.text if correct_opt else None,
+            "is_correct": bool(ans.is_correct),
+            "marks_awarded": ans.marks_awarded,
+            "max_marks": q.points if q else 1,
+            "time_taken_seconds": ans.time_taken_seconds,
+        })
+
+    # Load Coding submissions for this attempt
+    csub_res = await db.execute(
+        select(CodeSubmission)
+        .where(CodeSubmission.attempt_id == attempt.id)
+        .options(selectinload(CodeSubmission.coding_question))
+        .order_by(CodeSubmission.submitted_at.asc())
+    )
+    coding_submissions = [
+        {
+            "id": cs.id,
+            "coding_question_id": cs.coding_question_id,
+            "question_title": cs.coding_question.title if cs.coding_question else f"Problem #{cs.coding_question_id}",
+            "language": cs.language,
+            "verdict": cs.verdict.value if hasattr(cs.verdict, "value") else str(cs.verdict),
+            "passed_test_cases": cs.test_cases_passed,
+            "total_test_cases": cs.test_cases_total,
+            "score": cs.score,
+            "submitted_at": cs.submitted_at,
+        }
+        for cs in csub_res.scalars().all()
+    ]
+
+    time_taken_seconds = None
+    if attempt.started_at and attempt.submitted_at:
+        time_taken_seconds = max(0, int((attempt.submitted_at - attempt.started_at).total_seconds()))
+
+    ps = attempt.proctoring_session
+    risk = ps.risk_assessment if ps else None
+    events = sorted(attempt.proctoring_events or [], key=lambda e: e.occurred_at)
+
+    total_answered = len(mcq_answers)
+    accuracy_pct = round((correct_count / total_answered) * 100, 1) if total_answered > 0 else (attempt.percentage or 0.0)
+
+    return {
+        "attempt_id": attempt.id,
+        "status": attempt.status.value,
+        "started_at": attempt.started_at,
+        "submitted_at": attempt.submitted_at,
+        "time_taken_seconds": time_taken_seconds,
+        "score": attempt.score,
+        "max_score": attempt.max_score or test.total_marks,
+        "percentage": attempt.percentage,
+        "accuracy_percentage": accuracy_pct,
+        "student": {
+            "student_id": attempt.student_id,
+            "full_name": student.user.full_name if student and student.user else "Unknown",
+            "email": student.user.email if student and student.user else "",
+            "roll_number": f"STU-{attempt.student_id:04d}",
+        },
+        "assessment": {
+            "id": test.id,
+            "title": test.title,
+            "test_type": test.test_type.value,
+            "total_marks": test.total_marks,
+            "passing_marks": test.passing_marks,
+        },
+        "mcq_answers": mcq_answers,
+        "coding_submissions": coding_submissions,
+        "proctoring_session": {
+            "session_id": ps.id,
+            "status": ps.status,
+            "camera_status": ps.camera_status,
+            "mic_status": ps.mic_status,
+            "face_status": ps.face_status,
+            "calibration_status": ps.calibration_status,
+            "risk_score": risk.risk_score if risk else 0.0,
+            "risk_level": risk.risk_level if risk else "LOW",
+            "signal_breakdown": risk.signal_breakdown if risk else {},
+            "contributing_factors": risk.contributing_factors if risk else [],
+        } if ps else None,
+        "proctoring_events": [
+            {
+                "id": e.id,
+                "event_type": e.event_type,
+                "category": e.category,
+                "severity": e.severity,
+                "duration_seconds": e.duration_seconds,
+                "confidence": e.confidence,
+                "description": e.description,
+                "occurred_at": e.occurred_at,
+                "review_status": e.review_status,
+                "review_notes": None,
+            }
+            for e in events
+        ],
+    }
 
 
 @router.get("/tests/{test_id}/attempts/{attempt_id}/proctoring", response_model=List[ProctoringEventOut])
@@ -366,13 +761,27 @@ async def get_proctoring_events(
 @router.get("/questions")
 async def list_questions(
     topic_id: Optional[int] = None,
+    subject_id: Optional[int] = None,
+    difficulty: Optional[str] = None,
+    search: Optional[str] = None,
+    limit: int = 100,
     profile: TrainerProfile = Depends(get_trainer_profile),
     db: AsyncSession = Depends(get_db),
 ):
-    query = select(Question).options(selectinload(Question.options), selectinload(Question.topic))
+    query = select(Question).options(
+        selectinload(Question.options),
+        selectinload(Question.topic).selectinload(Topic.subject),
+    )
     if topic_id:
         query = query.where(Question.topic_id == topic_id)
-    result = await db.execute(query.order_by(Question.created_at.desc()).limit(100))
+    if subject_id:
+        query = query.join(Topic, Question.topic_id == Topic.id).where(Topic.subject_id == subject_id)
+    if difficulty:
+        query = query.where(Question.difficulty == difficulty.upper())
+    if search:
+        query = query.where(Question.text.ilike(f"%{search.strip()}%"))
+
+    result = await db.execute(query.order_by(Question.id.desc()).limit(min(250, max(1, limit))))
     questions = result.scalars().all()
     return [
         {
@@ -380,6 +789,7 @@ async def list_questions(
             "text": q.text,
             "topic_id": q.topic_id,
             "topic_name": q.topic.name if q.topic else None,
+            "subject_name": q.topic.subject.name if q.topic and q.topic.subject else None,
             "difficulty": q.difficulty.value,
             "points": q.points,
             "attempt_count": q.attempt_count,
@@ -387,6 +797,31 @@ async def list_questions(
             "accuracy": round(q.correct_count / q.attempt_count * 100, 1) if q.attempt_count > 0 else None,
         }
         for q in questions
+    ]
+
+
+@router.get("/coding-questions")
+async def list_trainer_coding_questions(
+    difficulty: Optional[str] = None,
+    search: Optional[str] = None,
+    profile: TrainerProfile = Depends(get_trainer_profile),
+    db: AsyncSession = Depends(get_db),
+):
+    query = select(CodingQuestion)
+    if difficulty:
+        query = query.where(CodingQuestion.difficulty == difficulty.upper())
+    if search:
+        query = query.where(CodingQuestion.title.ilike(f"%{search.strip()}%"))
+    res = await db.execute(query.order_by(CodingQuestion.id.asc()).limit(100))
+    cqs = res.scalars().all()
+    return [
+        {
+            "id": c.id,
+            "title": c.title,
+            "slug": c.slug,
+            "difficulty": c.difficulty.value if hasattr(c.difficulty, "value") else str(c.difficulty),
+        }
+        for c in cqs
     ]
 
 
@@ -1322,11 +1757,27 @@ async def _get_trainer_batch(db: AsyncSession, batch_id: int, trainer_id: int) -
 
 
 async def _get_trainer_test(db: AsyncSession, test_id: int, user_id: int) -> Test:
-    result = await db.execute(
-        select(Test).where(Test.id == test_id).where(Test.created_by == user_id)
-    )
+    result = await db.execute(select(Test).where(Test.id == test_id))
     test = result.scalar_one_or_none()
     if not test:
-        raise HTTPException(status_code=403, detail="Test not found or access denied")
-    return test
+        raise HTTPException(status_code=404, detail="Test not found")
+
+    user_res = await db.execute(select(User).where(User.id == user_id))
+    user = user_res.scalar_one_or_none()
+    if user and user.role == UserRole.ADMIN:
+        return test
+    if test.created_by == user_id:
+        return test
+
+    if test.batch_id:
+        tp_res = await db.execute(select(TrainerProfile).where(TrainerProfile.user_id == user_id))
+        tp = tp_res.scalar_one_or_none()
+        if tp:
+            b_res = await db.execute(
+                select(Batch).where(Batch.id == test.batch_id, Batch.trainer_id == tp.id)
+            )
+            if b_res.scalar_one_or_none():
+                return test
+
+    raise HTTPException(status_code=403, detail="Test not found or access denied")
 

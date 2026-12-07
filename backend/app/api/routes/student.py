@@ -6,11 +6,11 @@ from typing import List, Optional
 import random
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, case
+from sqlalchemy import select, func, case, or_
 from sqlalchemy.orm import selectinload
 from app.db.database import get_db
 from app.api.deps import get_student_profile, get_current_user
-from app.models.user import StudentProfile, TopicProgress, User
+from app.models.user import StudentProfile, TopicProgress, User, BatchMembership
 from app.models.content import (
     Subject, Topic, Lesson, LessonCompletion, Question,
     QuestionOption, PracticeAttempt, DifficultyLevel, StudentQuestionHistory
@@ -388,23 +388,36 @@ async def list_available_tests(
     profile: StudentProfile = Depends(get_student_profile),
     db: AsyncSession = Depends(get_db),
 ):
-    # Tests available to this student's batch(es) or open tests
-    result = await db.execute(
-        select(Test)
-        .where(Test.status == TestStatus.PUBLISHED)
-        .order_by(Test.created_at.desc())
+    # Fetch student's active batch IDs
+    bm_res = await db.execute(
+        select(BatchMembership.batch_id)
+        .where(BatchMembership.student_id == profile.id)
+        .where(BatchMembership.is_active == True)
     )
+    student_batch_ids = [r for r in bm_res.scalars().all()]
+
+    # Tests available to this student's batch(es) or open tests (batch_id is None)
+    query = select(Test).where(Test.status == TestStatus.PUBLISHED)
+    if student_batch_ids:
+        query = query.where(or_(Test.batch_id == None, Test.batch_id.in_(student_batch_ids)))
+    else:
+        query = query.where(Test.batch_id == None)
+
+    result = await db.execute(query.order_by(Test.created_at.desc()))
     tests = result.scalars().all()
 
     out = []
     for t in tests:
-        if t.test_type == TestType.CODING:
+        q_count = await db.execute(
+            select(func.count(TestQuestion.id)).where(TestQuestion.test_id == t.id)
+        )
+        explicit_cnt = q_count.scalar() or 0
+        if explicit_cnt > 0:
+            q_cnt = explicit_cnt
+        elif t.test_type == TestType.CODING:
             q_cnt = 20
         else:
-            q_count = await db.execute(
-                select(func.count(TestQuestion.id)).where(TestQuestion.test_id == t.id)
-            )
-            q_cnt = q_count.scalar() or 30
+            q_cnt = 30
 
         out.append(TestOut(
             id=t.id,
@@ -503,8 +516,14 @@ async def start_test(
                     seen_test_qids.add(qid)
 
         selected_qids = []
+        explicit_tq_ids = [
+            tq.question_id for tq in sorted(test.test_questions, key=lambda x: x.order_index) if tq.question_id
+        ]
 
-        if test.test_type == TestType.APTITUDE:
+        if explicit_tq_ids:
+            # Respect trainer-selected blueprint questions
+            selected_qids = list(explicit_tq_ids)
+        elif test.test_type == TestType.APTITUDE:
             # Aptitude test: dynamically select 30 questions balanced across Quantitative (10), Logical (10), Verbal (10)
             # Fetch topics per subject
             subj_res = await db.execute(select(Subject).where(Subject.category == "APTITUDE"))
@@ -631,6 +650,9 @@ async def submit_test(
     db: AsyncSession = Depends(get_db),
 ):
     from app.services.adaptive_engine import AdaptiveEngine
+    from app.services.proctoring_engine import finalize_session_for_attempt
+    from app.services.ws_manager import ws_manager
+
     result = await db.execute(
         select(TestAttempt)
         .where(TestAttempt.id == payload.attempt_id)
@@ -640,14 +662,31 @@ async def submit_test(
     attempt = result.scalar_one_or_none()
     if not attempt:
         raise HTTPException(status_code=404, detail="Attempt not found")
-    if attempt.status != AttemptStatus.IN_PROGRESS:
-        raise HTTPException(status_code=400, detail="Test already submitted")
+    # Idempotent return if already submitted/graded
+    if attempt.status in (AttemptStatus.GRADED, AttemptStatus.SUBMITTED):
+        await finalize_session_for_attempt(db, attempt.id)
+        await db.commit()
+        return TestAttemptResult(
+            id=attempt.id,
+            test_id=attempt.test_id,
+            student_id=attempt.student_id,
+            status=attempt.status,
+            started_at=attempt.started_at,
+            submitted_at=attempt.submitted_at,
+            score=attempt.score,
+            max_score=attempt.max_score,
+            percentage=attempt.percentage,
+            passed=(attempt.score or 0) >= attempt.test.passing_marks if attempt.test else None,
+        )
+    if attempt.status == AttemptStatus.TIMED_OUT:
+        raise HTTPException(status_code=400, detail="Test time has expired")
 
     # Server-side timer check
     now = datetime.now(timezone.utc)
     if attempt.expires_at and now > attempt.expires_at.replace(tzinfo=timezone.utc):
         attempt.status = AttemptStatus.TIMED_OUT
         attempt.submitted_at = now
+        await finalize_session_for_attempt(db, attempt.id)
         await db.commit()
         raise HTTPException(status_code=400, detail="Test time has expired")
 
@@ -696,9 +735,29 @@ async def submit_test(
     attempt.status = AttemptStatus.GRADED
     attempt.submitted_at = now
 
+    finalized = await finalize_session_for_attempt(db, attempt.id)
+    await db.commit()
+
     # Update student profile scores dynamically with authoritative scoring engine
     await calculate_and_sync_student_scores(db, profile)
     await db.refresh(attempt)
+
+    if finalized:
+        sess, risk = finalized
+        await ws_manager.broadcast_to_assessment(
+            attempt.test_id,
+            {
+                "type": "SESSION_ENDED",
+                "session": {
+                    "session_id": sess.id,
+                    "attempt_id": sess.attempt_id,
+                    "student_id": sess.student_id,
+                    "status": sess.status,
+                    "risk_score": risk.risk_score,
+                    "risk_level": risk.risk_level,
+                },
+            },
+        )
 
     return TestAttemptResult(
         id=attempt.id,

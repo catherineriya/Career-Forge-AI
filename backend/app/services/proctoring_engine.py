@@ -57,6 +57,7 @@ RISK_CONFIG = {
         # Face
         "MULTIPLE_FACES_DETECTED": 18.0,
         "FACE_MISSING_DURATION_EXCEEDED": 12.0,
+        "FACE_TRACKING_LOST": 6.0,
         "FACE_NOT_DETECTED": 5.0,
         "FACE_OUT_OF_FRAME": 6.0,
         "FACE_POSITION_UNUSUAL": 4.0,
@@ -66,8 +67,10 @@ RISK_CONFIG = {
         "GAZE_AWAY_RIGHT": 4.0,
         "GAZE_AWAY_UP": 3.5,
         "GAZE_AWAY_DOWN": 4.0,
+        "GAZE_CALIBRATION_FAILED": 2.0,
         # Head Pose
         "SUSTAINED_HEAD_DEVIATION": 9.0,
+        "HEAD_POSE_DEVIATION": 8.0,
         "HEAD_TURNED_LEFT": 4.0,
         "HEAD_TURNED_RIGHT": 4.0,
         "HEAD_LOOKING_UP": 3.5,
@@ -412,6 +415,16 @@ async def update_session_risk_assessment(
     session: ProctoringSession,
 ) -> ProctoringRiskAssessment:
     """Recomputes and persists ProctoringRiskAssessment for the given session."""
+    # Attach any unlinked events for this attempt to the session
+    unlinked_res = await db.execute(
+        select(ProctoringEvent).where(
+            ProctoringEvent.attempt_id == session.attempt_id,
+            ProctoringEvent.session_id.is_(None),
+        )
+    )
+    for ev in unlinked_res.scalars().all():
+        ev.session_id = session.id
+
     ev_res = await db.execute(
         select(ProctoringEvent).where(ProctoringEvent.session_id == session.id)
     )
@@ -438,3 +451,32 @@ async def update_session_risk_assessment(
     ra.updated_at = now_utc()
     await db.flush()
     return ra
+
+
+async def finalize_session_for_attempt(
+    db: AsyncSession,
+    attempt_id: int,
+) -> Optional[Tuple[ProctoringSession, ProctoringRiskAssessment]]:
+    """
+    Idempotently finalizes the ProctoringSession linked to an attempt when the
+    student submits or times out, ensuring session status and risk are persisted.
+    """
+    res = await db.execute(
+        select(ProctoringSession).where(ProctoringSession.attempt_id == attempt_id)
+    )
+    session = res.scalar_one_or_none()
+    if not session:
+        return None
+
+    if session.status != "COMPLETED":
+        session.status = "COMPLETED"
+    if not session.ended_at:
+        session.ended_at = now_utc()
+    if session.camera_status == "ACTIVE":
+        session.camera_status = "STOPPED"
+    if session.mic_status == "ACTIVE":
+        session.mic_status = "STOPPED"
+
+    risk = await update_session_risk_assessment(db, session)
+    await db.flush()
+    return session, risk

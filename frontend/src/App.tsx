@@ -32,6 +32,7 @@ const CodingAssessmentPage = lazy(() => import('@/pages/student/CodingAssessment
 const CodingProblemPage = lazy(() => import('@/pages/student/CodingProblemPage'));
 const TrainerAnalyticsPage = lazy(() => import('@/pages/trainer/TrainerAnalyticsPage'));
 const TrainerProctoringPage = lazy(() => import('@/pages/trainer/TrainerProctoringPage'));
+const TrainerTestsPage = lazy(() => import('@/pages/trainer/TrainerTestsPage'));
 
 function PageLoader() {
   return (
@@ -168,6 +169,14 @@ export default function App() {
                     <Route path="dashboard" element={<TrainerDashboardPage />} />
                     <Route path="assistant" element={<TrainerAIAssistantPage />} />
                     <Route path="batches" element={<BatchesPage />} />
+                    <Route
+                      path="tests"
+                      element={
+                        <Suspense fallback={<PageLoader />}>
+                          <TrainerTestsPage />
+                        </Suspense>
+                      }
+                    />
                     <Route
                       path="analytics"
                       element={

@@ -11,12 +11,16 @@ import type { CodingAssessmentDetail, CodeRunResponse, CodeSubmission } from '@/
 import { Badge, LoadingSpinner, useToast } from '@/components/shared';
 import FullscreenBlocker from '@/components/proctoring/FullscreenBlocker';
 import PreExamSystemCheck, { type SystemCheckResult } from '@/components/proctoring/PreExamSystemCheck';
+import GazeCalibrationModal from '@/components/proctoring/GazeCalibrationModal';
 import ProctoringStatusWidget from '@/components/proctoring/ProctoringStatusWidget';
 import {
   MultimodalProctoringManager,
   type ProctoringStatusSnapshot,
 } from '@/services/proctoring/proctoringManager';
-import { stopMediaStream } from '@/services/proctoring/cameraService';
+import {
+  createSkippedCalibrationModel,
+  type GazeCalibrationModel,
+} from '@/services/proctoring/gazeCalibration';
 import { useFullscreen } from '@/hooks/useFullscreen';
 
 interface LanguageOption {
@@ -88,6 +92,8 @@ export default function CodingAssessmentPage() {
   // Proctoring telemetry states
   const [systemCheckResult, setSystemCheckResult] = useState<SystemCheckResult | null>(null);
   const [showSystemCheck, setShowSystemCheck] = useState(false);
+  const [showCalibration, setShowCalibration] = useState(false);
+  const [calibrationModel, setCalibrationModel] = useState<GazeCalibrationModel | null>(null);
   const [proctoringSessionId, setProctoringSessionId] = useState<number | null>(null);
   const [proctoringStatus, setProctoringStatus] = useState<ProctoringStatusSnapshot | null>(null);
   const [violationCount, setViolationCount] = useState<number>(0);
@@ -129,30 +135,39 @@ export default function CodingAssessmentPage() {
     }
   }
 
-  // Cleanup proctoring resources on unmount
+  // Cleanup proctoring resources ONLY on actual unmount
   useEffect(() => {
     return () => {
       proctoringManagerRef.current?.stop('COMPONENT_UNMOUNT').catch(() => {});
-      if (systemCheckResult?.stream) {
-        stopMediaStream(systemCheckResult.stream);
-      }
     };
-  }, [systemCheckResult?.stream]);
+  }, []);
 
-  // Initialize MultimodalProctoringManager when session & video element are ready
+  // Initialize MultimodalProctoringManager when session & calibration are ready
   useEffect(() => {
-    if (!proctoringSessionId || !systemCheckResult || proctoringManagerRef.current) return;
-    proctoringManagerRef.current = new MultimodalProctoringManager({
+    if (!proctoringSessionId || !systemCheckResult || showCalibration || proctoringManagerRef.current) return;
+    const mgr = new MultimodalProctoringManager({
       sessionId: proctoringSessionId,
       stream: systemCheckResult.stream,
       videoElement: videoElementRef.current,
       cameraStatus: systemCheckResult.cameraStatus,
       micStatus: systemCheckResult.micStatus,
+      calibrationModel,
       fps: 2,
       onStatusChange: (snap) => setProctoringStatus(snap),
       onViolationCountIncrement: () => setViolationCount((prev) => prev + 1),
     });
-  }, [proctoringSessionId, systemCheckResult]);
+    proctoringManagerRef.current = mgr;
+    if (calibrationModel?.status === 'FAILED') {
+      mgr.enqueueEvent({
+        event_type: 'GAZE_CALIBRATION_FAILED',
+        category: 'GAZE',
+        severity: 'LOW',
+        duration_seconds: 0,
+        confidence: 1.0,
+        description: `9-point gaze calibration quality insufficient (score=${calibrationModel.qualityScore}).`,
+      });
+    }
+  }, [proctoringSessionId, systemCheckResult, showCalibration, calibrationModel]);
 
   async function handleBeginAssessment() {
     if (!agreedToRules) {
@@ -170,8 +185,28 @@ export default function CodingAssessmentPage() {
   async function handleSystemCheckReady(checkRes: SystemCheckResult) {
     setSystemCheckResult(checkRes);
     setShowSystemCheck(false);
+    if (checkRes.cameraStatus === 'ACTIVE' && checkRes.stream) {
+      setShowCalibration(true);
+      return;
+    }
     if (testId) {
       await startAssessmentSession(parseInt(testId), selectedLanguage, checkRes);
+    }
+  }
+
+  async function handleCalibrationComplete(model: GazeCalibrationModel) {
+    setCalibrationModel(model);
+    setShowCalibration(false);
+    if (testId && systemCheckResult) {
+      await startAssessmentSession(parseInt(testId), selectedLanguage, systemCheckResult);
+    }
+  }
+
+  async function handleCalibrationSkip() {
+    setCalibrationModel(createSkippedCalibrationModel());
+    setShowCalibration(false);
+    if (testId && systemCheckResult) {
+      await startAssessmentSession(parseInt(testId), selectedLanguage, systemCheckResult);
     }
   }
 
@@ -419,6 +454,16 @@ export default function CodingAssessmentPage() {
         assessmentTitle="Placement Coding Assessment"
         onReady={handleSystemCheckReady}
         onCancel={() => setShowSystemCheck(false)}
+      />
+    );
+  }
+
+  if (showCalibration && systemCheckResult?.stream) {
+    return (
+      <GazeCalibrationModal
+        stream={systemCheckResult.stream}
+        onComplete={handleCalibrationComplete}
+        onSkip={handleCalibrationSkip}
       />
     );
   }
@@ -921,6 +966,9 @@ export default function CodingAssessmentPage() {
             status={proctoringStatus}
             onVideoRef={(el) => {
               videoElementRef.current = el;
+            }}
+            onToggleDebug={(enabled) => {
+              proctoringManagerRef.current?.setDebugMode(enabled);
             }}
           />
         </div>

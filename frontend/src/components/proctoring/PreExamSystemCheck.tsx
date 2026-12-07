@@ -1,6 +1,7 @@
 /**
  * PreExamSystemCheck.tsx — Pre-examination system readiness check & informed consent.
- * Explains local-first processing, privacy/retention policy, and accessibility accommodations.
+ * Includes live MediaPipe facial landmark mesh & red iris tracking overlay directly inside
+ * the student webcam preview, with Facial Mesh ON/OFF and Eye Tracking ON/OFF controls.
  */
 import { useState, useEffect, useRef } from 'react';
 import {
@@ -15,6 +16,8 @@ import {
   Loader2,
   ArrowRight,
   Info,
+  Eye,
+  ScanFace,
 } from 'lucide-react';
 import {
   acquireProctoringMedia,
@@ -22,6 +25,10 @@ import {
   stopMediaStream,
   type MediaDeviceStatus,
 } from '@/services/proctoring/cameraService';
+import { LocalVisionAnalyzer, type VisionStateSnapshot } from '@/services/proctoring/visionAnalyzer';
+import { predictScreenGaze } from '@/services/proctoring/gazeCalibration';
+import { mapPointToGazeZone } from '@/services/proctoring/gazeGridTracker';
+import FacialMeshCanvas from './FacialMeshCanvas';
 
 export interface SystemCheckResult {
   consentGiven: boolean;
@@ -46,6 +53,7 @@ export default function PreExamSystemCheck({
 }: PreExamSystemCheckProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const analyzerRef = useRef<LocalVisionAnalyzer | null>(null);
   const handedOffRef = useRef(false);
 
   const [checking, setChecking] = useState(false);
@@ -56,6 +64,11 @@ export default function PreExamSystemCheck({
   const [fullscreenSupported] = useState(
     typeof document !== 'undefined' ? !!document.fullscreenEnabled : false
   );
+
+  // Live Facial Mesh & Eye Tracking state inside preview
+  const [visionState, setVisionState] = useState<VisionStateSnapshot | null>(null);
+  const [showMesh, setShowMesh] = useState(true);
+  const [showEyeTracking, setShowEyeTracking] = useState(true);
 
   const [consentChecked, setConsentChecked] = useState(false);
   const [accommodationRequested, setAccommodationRequested] = useState(false);
@@ -72,16 +85,36 @@ export default function PreExamSystemCheck({
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
-      // Only stop stream on unmount if we didn't hand it off to the active exam session
+      analyzerRef.current?.stop();
+      analyzerRef.current = null;
       if (!handedOffRef.current) {
         stopMediaStream(streamRef.current);
       }
     };
   }, []);
 
+  const startLocalPreviewVision = async (videoEl: HTMLVideoElement) => {
+    analyzerRef.current?.stop();
+    const analyzer = new LocalVisionAnalyzer({
+      fps: 6,
+      onEvent: () => {}, // Pre-exam preview does not emit violation events
+      onStateChange: (snap) => {
+        setVisionState(snap);
+      },
+    });
+    analyzerRef.current = analyzer;
+    await analyzer.initialize();
+    if (videoRef.current === videoEl) {
+      analyzer.start(videoEl);
+    }
+  };
+
   const runSystemCheck = async () => {
     setChecking(true);
     setHardwareError(null);
+    analyzerRef.current?.stop();
+    analyzerRef.current = null;
+    setVisionState(null);
     stopMediaStream(streamRef.current);
     streamRef.current = null;
 
@@ -94,15 +127,26 @@ export default function PreExamSystemCheck({
       setHardwareError(res.errorMessage);
     }
 
-    if (videoRef.current && res.stream) {
-      videoRef.current.srcObject = res.stream;
-      videoRef.current.play().catch(() => {});
-    }
     setChecking(false);
+
+    // Attach stream after cameraStatus updates so <video> is mounted
+    if (res.stream && res.cameraStatus === 'ACTIVE') {
+      setTimeout(() => {
+        const el = videoRef.current;
+        if (el && res.stream) {
+          el.srcObject = res.stream;
+          el.play()
+            .then(() => startLocalPreviewVision(el))
+            .catch(() => startLocalPreviewVision(el));
+        }
+      }, 60);
+    }
   };
 
   const handleProceed = () => {
     if (!consentChecked) return;
+    analyzerRef.current?.stop();
+    analyzerRef.current = null;
     handedOffRef.current = true;
     onReady({
       consentGiven: true,
@@ -115,6 +159,7 @@ export default function PreExamSystemCheck({
         userAgent: navigator.userAgent,
         fullscreenSupported,
         isOnline,
+        visionEngine: visionState?.engineMode || 'UNINITIALIZED',
         checkedAt: new Date().toISOString(),
       },
     });
@@ -126,6 +171,21 @@ export default function PreExamSystemCheck({
     if (warn) return <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400" />;
     return <XCircle size={15} className="text-red-600 dark:text-red-400" />;
   };
+
+  // Compute live directional gaze coordinates & 3x3 zone for preview indicator
+  const approxPoint = visionState
+    ? predictScreenGaze(
+        null,
+        visionState.irisRatio.x,
+        visionState.irisRatio.y,
+        visionState.headPose.yaw,
+        visionState.headPose.pitch
+      )
+    : { x: 0.5, y: 0.5, calibrated: false };
+  const currentZone = mapPointToGazeZone(approxPoint.x, approxPoint.y);
+  const headPoseNormal =
+    !visionState ||
+    (Math.abs(visionState.headPose.yaw) <= 20 && Math.abs(visionState.headPose.pitch) <= 18);
 
   return (
     <div className="min-h-screen bg-background text-primary flex items-center justify-center p-4 sm:p-6">
@@ -146,19 +206,30 @@ export default function PreExamSystemCheck({
         </div>
 
         <div className="p-6 space-y-5">
-          {/* Top Grid: Camera Preview + System Checks */}
+          {/* Top Grid: Camera Preview with Live Facial Mesh + System Checks */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-            {/* Webcam Preview */}
+            {/* Webcam Preview + Live Mesh & Iris Overlay */}
             <div className="md:col-span-5 space-y-2">
               <div className="aspect-video rounded-lg bg-secondary border border-border overflow-hidden relative flex items-center justify-center">
                 {cameraStatus === 'ACTIVE' ? (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover scale-x-[-1]"
-                  />
+                  <>
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover scale-x-[-1]"
+                    />
+                    <FacialMeshCanvas
+                      landmarks={visionState?.landmarks || null}
+                      videoElement={videoRef.current}
+                      mirrored={true}
+                      showMesh={showMesh}
+                      showEyeTracking={showEyeTracking}
+                      gazeDirection={visionState?.gazeDirection || 'CENTER'}
+                      className="absolute inset-0 w-full h-full"
+                    />
+                  </>
                 ) : (
                   <div className="text-center p-4 space-y-1.5">
                     <Camera size={24} className="mx-auto text-muted-text" />
@@ -167,10 +238,90 @@ export default function PreExamSystemCheck({
                     </div>
                   </div>
                 )}
+
+                {/* Top-left tracking badge */}
+                {cameraStatus === 'ACTIVE' && (
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-medium flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        visionState?.faceStatus === 'PRESENT'
+                          ? 'bg-emerald-400'
+                          : visionState?.faceStatus === 'MULTIPLE_FACES'
+                          ? 'bg-red-400'
+                          : 'bg-amber-400'
+                      }`}
+                    />
+                    {visionState?.faceStatus === 'PRESENT'
+                      ? 'Face Tracking: ACTIVE'
+                      : visionState?.faceStatus === 'MULTIPLE_FACES'
+                      ? 'Multiple Faces'
+                      : visionState?.faceStatus === 'NOT_DETECTED'
+                      ? 'Face Not Detected'
+                      : 'Initializing CV...'}
+                  </span>
+                )}
+
+                {/* Bottom-left local indicator */}
                 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-medium">
                   Local Preview Only
                 </span>
+
+                {/* Bottom-right FPS */}
+                {visionState && cameraStatus === 'ACTIVE' && (
+                  <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-emerald-300 text-[10px] font-mono">
+                    {visionState.fps} fps
+                  </span>
+                )}
               </div>
+
+              {/* Compact Visualization Controls */}
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowMesh((v) => !v)}
+                  className={`py-1 px-2 rounded-md border text-[11px] font-medium flex items-center justify-center gap-1 transition-colors ${
+                    showMesh
+                      ? 'bg-accent-soft border-accent/40 text-accent'
+                      : 'bg-secondary border-border text-secondary-text'
+                  }`}
+                >
+                  <ScanFace size={12} />
+                  <span>Facial Mesh: {showMesh ? 'ON' : 'OFF'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEyeTracking((v) => !v)}
+                  className={`py-1 px-2 rounded-md border text-[11px] font-medium flex items-center justify-center gap-1 transition-colors ${
+                    showEyeTracking
+                      ? 'bg-accent-soft border-accent/40 text-accent'
+                      : 'bg-secondary border-border text-secondary-text'
+                  }`}
+                >
+                  <Eye size={12} />
+                  <span>Eye Tracking: {showEyeTracking ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+
+              {/* Live Gaze & Head Pose Readout */}
+              {cameraStatus === 'ACTIVE' && visionState && (
+                <div className="p-2.5 rounded-lg bg-secondary/50 border border-border text-[11px] font-mono grid grid-cols-2 gap-x-2 gap-y-1 text-secondary-text">
+                  <div>
+                    Gaze: <strong className="text-primary">{visionState.gazeDirection}</strong>
+                  </div>
+                  <div>
+                    Zone: <strong className="text-primary">{currentZone}</strong>
+                  </div>
+                  <div>
+                    Head:{' '}
+                    <strong className="text-primary">
+                      {headPoseNormal ? 'NORMAL' : `${visionState.headPose.yaw}°/${visionState.headPose.pitch}°`}
+                    </strong>
+                  </div>
+                  <div>
+                    Conf: <strong className="text-primary">{Math.round(visionState.confidence * 100)}%</strong>
+                  </div>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -195,7 +346,11 @@ export default function PreExamSystemCheck({
                     <span>Webcam &amp; Local Face Detection</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-secondary-text">{cameraStatus}</span>
+                    <span className="text-secondary-text">
+                      {cameraStatus === 'ACTIVE' && visionState
+                        ? `${cameraStatus} (${visionState.engineMode === 'MEDIAPIPE' ? 'MediaPipe' : 'Local'})`
+                        : cameraStatus}
+                    </span>
                     {renderStatusIcon(cameraStatus === 'ACTIVE', cameraStatus !== 'ACTIVE')}
                   </div>
                 </div>
@@ -253,10 +408,10 @@ export default function PreExamSystemCheck({
             </div>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Local Processing:</strong> Webcam frames and microphone audio are analyzed locally in your browser. Continuous raw video and audio are <strong>not</strong> recorded or uploaded.
+                <strong>Local Processing:</strong> Webcam frames, facial landmarks, iris tracking, and microphone audio are analyzed locally in your browser. Continuous raw video and audio are <strong>not</strong> recorded or uploaded.
               </li>
               <li>
-                <strong>Metadata Stored:</strong> Only structured monitoring signals (timestamps, durations, confidence, device status, and browser focus events) are sent to CareerForge AI.
+                <strong>Metadata Stored:</strong> Only structured monitoring signals (timestamps, durations, confidence, device status, 9-zone gaze summary, and browser focus events) are sent to CareerForge AI.
               </li>
               <li>
                 <strong>No Automated Punishment:</strong> Automated signals generate a review-priority indicator for your authorized trainer. No facial recognition or emotion analysis is performed, and trainers review all flagged events with full appeal rights.
@@ -295,7 +450,7 @@ export default function PreExamSystemCheck({
               className="mt-0.5 rounded border-border text-accent focus:ring-accent"
             />
             <span className="text-xs text-primary leading-relaxed">
-              I have read the proctoring privacy notice and explicitly consent to local browser-based camera, microphone, and assessment integrity monitoring during this examination.
+              I have read the proctoring privacy notice and explicitly consent to local browser-based camera, facial/gaze landmark, microphone, and assessment integrity monitoring during this examination.
             </span>
           </label>
 

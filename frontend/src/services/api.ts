@@ -256,6 +256,21 @@ class ApiClient {
     return res.data;
   }
 
+  async sendGazeSummary(
+    sessionId: number,
+    payload: {
+      calibration_status?: string;
+      calibration_quality?: number;
+      total_valid_tracking_seconds: number;
+      gaze_change_count: number;
+      sustained_deviation_count: number;
+      zones: Record<string, { dwell_seconds: number; sample_count: number; percentage: number }>;
+    }
+  ) {
+    const res = await this.client.post(`/proctoring/sessions/${sessionId}/gaze-summary`, payload);
+    return res.data;
+  }
+
   async endProctoringSession(
     sessionId: number,
     payload?: { reason?: string; camera_status?: string; mic_status?: string }
@@ -331,10 +346,35 @@ class ApiClient {
 
   async createTest(payload: {
     title: string; description?: string; test_type: string;
-    batch_id?: number; duration_minutes: number; total_marks: number;
-    passing_marks: number; instructions?: string; question_ids: number[];
+    batch_id?: number | null; duration_minutes: number; total_marks: number;
+    passing_marks: number; instructions?: string;
+    randomize_questions?: boolean; show_results_immediately?: boolean;
+    scheduled_at?: string | null;
+    question_ids: number[]; coding_question_ids?: number[];
   }): Promise<Test> {
     const res = await this.client.post('/trainers/tests', payload);
+    return res.data;
+  }
+
+  async getTrainerTestDetail(testId: number) {
+    const res = await this.client.get(`/trainers/tests/${testId}`);
+    return res.data;
+  }
+
+  async updateTest(testId: number, payload: {
+    title?: string; description?: string; test_type?: string;
+    batch_id?: number | null; duration_minutes?: number; total_marks?: number;
+    passing_marks?: number; instructions?: string;
+    randomize_questions?: boolean; show_results_immediately?: boolean;
+    scheduled_at?: string | null;
+    question_ids?: number[]; coding_question_ids?: number[];
+  }): Promise<Test> {
+    const res = await this.client.put(`/trainers/tests/${testId}`, payload);
+    return res.data;
+  }
+
+  async deleteTest(testId: number): Promise<MessageResponse> {
+    const res = await this.client.delete(`/trainers/tests/${testId}`);
     return res.data;
   }
 
@@ -348,10 +388,26 @@ class ApiClient {
     return res.data;
   }
 
-  async getQuestions(topicId?: number) {
+  async getTrainerTestOverview(testId: number) {
+    const res = await this.client.get(`/trainers/tests/${testId}/overview`);
+    return res.data;
+  }
+
+  async getTrainerAttemptDetail(testId: number, attemptId: number) {
+    const res = await this.client.get(`/trainers/tests/${testId}/attempts/${attemptId}`);
+    return res.data;
+  }
+
+  async getQuestions(params?: number | { topic_id?: number; subject_id?: number; difficulty?: string; search?: string; limit?: number }) {
+    const queryParams = typeof params === 'number' ? { topic_id: params } : params;
     const res = await this.client.get('/trainers/questions', {
-      params: topicId ? { topic_id: topicId } : undefined,
+      params: queryParams,
     });
+    return res.data;
+  }
+
+  async getTrainerCodingQuestions(params?: { difficulty?: string; search?: string }) {
+    const res = await this.client.get('/trainers/coding-questions', { params });
     return res.data;
   }
 

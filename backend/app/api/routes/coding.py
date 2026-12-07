@@ -675,17 +675,38 @@ async def finalize_coding_assessment(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Finalizes assessment attempt, computes cumulative score, and locks further submissions.
+    Finalizes assessment attempt, computes cumulative score, finalizes proctoring,
+    and locks further submissions idempotently.
     """
+    from app.services.proctoring_engine import finalize_session_for_attempt
+    from app.services.ws_manager import ws_manager
+
     att_res = await db.execute(
         select(TestAttempt)
         .where(TestAttempt.test_id == test_id)
         .where(TestAttempt.student_id == profile.id)
-        .where(TestAttempt.status == AttemptStatus.IN_PROGRESS)
         .options(selectinload(TestAttempt.test))
+        .order_by(TestAttempt.id.desc())
     )
-    attempt = att_res.scalar_one_or_none()
+    attempts = list(att_res.scalars().all())
+    attempt = next((a for a in attempts if a.status == AttemptStatus.IN_PROGRESS), None)
     if not attempt:
+        # Idempotent fallback: return most recent already-graded/submitted attempt
+        completed = next(
+            (a for a in attempts if a.status in (AttemptStatus.GRADED, AttemptStatus.SUBMITTED)),
+            None,
+        )
+        if completed:
+            await finalize_session_for_attempt(db, completed.id)
+            await db.commit()
+            return {
+                "attempt_id": completed.id,
+                "status": completed.status.value,
+                "score": completed.score or 0.0,
+                "max_score": completed.max_score or float(completed.test.total_marks or 100),
+                "percentage": completed.percentage or 0.0,
+                "is_passed": (completed.percentage or 0.0) >= (completed.test.passing_marks or 40),
+            }
         raise HTTPException(status_code=404, detail="Active assessment attempt not found")
 
     # Aggregate best scores per coding question in this attempt
@@ -711,11 +732,30 @@ async def finalize_coding_assessment(
     attempt.submitted_at = now_utc()
     attempt.status = AttemptStatus.GRADED
 
-    # Commit attempt status first so scoring engine includes this newly graded attempt
+    finalized = await finalize_session_for_attempt(db, attempt.id)
+
+    # Commit attempt status & finalized proctoring session together
     await db.commit()
 
     # Update student profile scores dynamically with authoritative scoring engine
     await calculate_and_sync_student_scores(db, profile)
+
+    if finalized:
+        sess, risk = finalized
+        await ws_manager.broadcast_to_assessment(
+            attempt.test_id,
+            {
+                "type": "SESSION_ENDED",
+                "session": {
+                    "session_id": sess.id,
+                    "attempt_id": sess.attempt_id,
+                    "student_id": sess.student_id,
+                    "status": sess.status,
+                    "risk_score": risk.risk_score,
+                    "risk_level": risk.risk_level,
+                },
+            },
+        )
 
     return {
         "attempt_id": attempt.id,

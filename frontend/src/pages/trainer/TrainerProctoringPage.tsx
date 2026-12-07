@@ -14,6 +14,7 @@ import type {
   ProctoringReviewItem,
 } from '@/types';
 import { PageHeader, StatCard, Badge, LoadingSpinner, ErrorState, useToast } from '@/components/shared';
+import { GAZE_ZONES } from '@/services/proctoring/gazeGridTracker';
 import {
   ShieldCheck,
   Users,
@@ -98,10 +99,11 @@ export default function TrainerProctoringPage() {
       ]);
       setOverview(ov);
       setStudents(live.students || []);
-    } catch (err) {
-      console.error('Failed to load assessment monitoring data:', err);
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { detail?: string } }; message?: string };
+      toast('error', e?.response?.data?.detail || e?.message || 'Failed to load assessment monitoring data.');
     }
-  }, []);
+  }, [toast]);
 
   const loadStudentSessionDetail = useCallback(
     async (sessionId: number) => {
@@ -369,6 +371,11 @@ export default function TrainerProctoringPage() {
                           <Badge variant={st.session_status === 'ACTIVE' ? 'success' : 'info'}>
                             {st.assessment_status}
                           </Badge>
+                          {st.score !== null && st.score !== undefined && (
+                            <div className="text-[10px] font-mono text-secondary-text mt-0.5">
+                              {st.score}/{st.max_score ?? 100} ({Math.round(st.percentage ?? 0)}%)
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2 text-[11px]">
@@ -490,6 +497,55 @@ export default function TrainerProctoringPage() {
                     ))}
                   </ul>
                 </div>
+              </div>
+            )}
+
+            {/* 9-Zone Gaze Distribution Heatmap */}
+            {selectedStudent.gaze_heatmap && (
+              <div className="p-4 rounded-lg bg-secondary/40 border border-border space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-primary">
+                      Approximate Screen Gaze Distribution (9-Zone Grid)
+                    </div>
+                    <div className="text-[10px] text-secondary-text">
+                      Valid tracking: {selectedStudent.gaze_heatmap.total_valid_tracking_seconds}s &bull;{' '}
+                      Calibration: {selectedStudent.calibration_status || 'NOT_CALIBRATED'}
+                      {selectedStudent.calibration_quality !== undefined && selectedStudent.calibration_quality !== null
+                        ? ` (${Math.round(selectedStudent.calibration_quality * 100)}%)`
+                        : ''}
+                    </div>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-card border border-border text-secondary-text font-mono">
+                    {selectedStudent.gaze_heatmap.sustained_deviation_count} sustained dev
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5">
+                  {GAZE_ZONES.map((z) => {
+                    const stats = selectedStudent.gaze_heatmap?.zones?.[z.id] || {
+                      dwell_seconds: 0,
+                      sample_count: 0,
+                      percentage: 0,
+                    };
+                    const alpha = Math.min(0.45, Math.max(0.05, (stats.percentage / 100) * 0.65));
+                    return (
+                      <div
+                        key={z.id}
+                        style={{ backgroundColor: `rgba(82, 121, 111, ${alpha})` }}
+                        className="p-2 rounded border border-border text-center"
+                      >
+                        <div className="text-[10px] font-medium text-secondary-text">{z.label}</div>
+                        <div className="text-xs font-bold text-primary mt-0.5">{stats.percentage}%</div>
+                        <div className="text-[10px] text-muted-text">{stats.dwell_seconds}s</div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[10px] text-muted-text leading-snug">
+                  Note: Webcam gaze estimation is an approximate behavioral signal. Normal reading across question and code areas naturally spans multiple zones and is not proof of misconduct.
+                </p>
               </div>
             )}
 

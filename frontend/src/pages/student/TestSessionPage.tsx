@@ -5,12 +5,16 @@ import type { TestStartResponse } from '@/types';
 import { LoadingSpinner, ErrorState, Badge } from '@/components/shared';
 import FullscreenBlocker from '@/components/proctoring/FullscreenBlocker';
 import PreExamSystemCheck, { type SystemCheckResult } from '@/components/proctoring/PreExamSystemCheck';
+import GazeCalibrationModal from '@/components/proctoring/GazeCalibrationModal';
 import ProctoringStatusWidget from '@/components/proctoring/ProctoringStatusWidget';
 import {
   MultimodalProctoringManager,
   type ProctoringStatusSnapshot,
 } from '@/services/proctoring/proctoringManager';
-import { stopMediaStream } from '@/services/proctoring/cameraService';
+import {
+  createSkippedCalibrationModel,
+  type GazeCalibrationModel,
+} from '@/services/proctoring/gazeCalibration';
 import { useFullscreen } from '@/hooks/useFullscreen';
 import {
   Clock,
@@ -44,6 +48,8 @@ export default function TestSessionPage() {
 
   // Proctoring state & multimodal manager
   const [systemCheckResult, setSystemCheckResult] = useState<SystemCheckResult | null>(null);
+  const [calibrationModel, setCalibrationModel] = useState<GazeCalibrationModel | null>(null);
+  const [calibrationDone, setCalibrationDone] = useState(false);
   const [proctoringSessionId, setProctoringSessionId] = useState<number | null>(null);
   const [proctoringStatus, setProctoringStatus] = useState<ProctoringStatusSnapshot | null>(null);
   const [warningCount, setWarningCount] = useState(0);
@@ -70,35 +76,63 @@ export default function TestSessionPage() {
     enabled: !!session && !submitting,
   });
 
-  // Cleanup media & proctoring resources on unmount
+  // Cleanup media & proctoring resources ONLY on actual unmount
   useEffect(() => {
     return () => {
       proctoringManagerRef.current?.stop('COMPONENT_UNMOUNT').catch(() => {});
-      if (systemCheckResult?.stream) {
-        stopMediaStream(systemCheckResult.stream);
-      }
     };
-  }, [systemCheckResult?.stream]);
+  }, []);
 
-  // Start multimodal local CV + Audio manager once session & video element are mounted
+  // Start multimodal local CV + Audio manager once session & calibration are ready
   useEffect(() => {
-    if (!proctoringSessionId || !systemCheckResult || proctoringManagerRef.current) return;
-    proctoringManagerRef.current = new MultimodalProctoringManager({
+    if (!proctoringSessionId || !systemCheckResult || !calibrationDone || proctoringManagerRef.current) return;
+    const mgr = new MultimodalProctoringManager({
       sessionId: proctoringSessionId,
       stream: systemCheckResult.stream,
       videoElement: videoElementRef.current,
       cameraStatus: systemCheckResult.cameraStatus,
       micStatus: systemCheckResult.micStatus,
+      calibrationModel,
       fps: 2,
       onStatusChange: (snap) => setProctoringStatus(snap),
       onViolationCountIncrement: () => setWarningCount((prev) => prev + 1),
     });
-  }, [proctoringSessionId, systemCheckResult]);
+    proctoringManagerRef.current = mgr;
+    if (calibrationModel?.status === 'FAILED') {
+      mgr.enqueueEvent({
+        event_type: 'GAZE_CALIBRATION_FAILED',
+        category: 'GAZE',
+        severity: 'LOW',
+        duration_seconds: 0,
+        confidence: 1.0,
+        description: `9-point gaze calibration quality insufficient (score=${calibrationModel.qualityScore}). Using directional fallback.`,
+      });
+    }
+  }, [proctoringSessionId, systemCheckResult, calibrationDone, calibrationModel]);
 
   const handleSystemCheckReady = async (checkRes: SystemCheckResult) => {
     setSystemCheckResult(checkRes);
-    if (testId) {
-      await startTestSession(parseInt(testId), checkRes);
+    if (checkRes.cameraStatus !== 'ACTIVE' || !checkRes.stream) {
+      setCalibrationDone(true);
+      if (testId) {
+        await startTestSession(parseInt(testId), checkRes);
+      }
+    }
+  };
+
+  const handleCalibrationComplete = async (model: GazeCalibrationModel) => {
+    setCalibrationModel(model);
+    setCalibrationDone(true);
+    if (testId && systemCheckResult) {
+      await startTestSession(parseInt(testId), systemCheckResult);
+    }
+  };
+
+  const handleCalibrationSkip = async () => {
+    setCalibrationModel(createSkippedCalibrationModel());
+    setCalibrationDone(true);
+    if (testId && systemCheckResult) {
+      await startTestSession(parseInt(testId), systemCheckResult);
     }
   };
 
@@ -211,6 +245,21 @@ export default function TestSessionPage() {
 
   const triggerMalpracticeEvent = (eventType: string, severity: string, description: string) => {
     if (!session?.attempt_id) return;
+    if (proctoringManagerRef.current) {
+      proctoringManagerRef.current.enqueueEvent({
+        event_type: eventType.toUpperCase(),
+        category: 'BROWSER',
+        severity: (severity.toUpperCase() as 'LOW' | 'MEDIUM' | 'HIGH') || 'LOW',
+        duration_seconds: 0,
+        confidence: 1.0,
+        description,
+        event_metadata: { timestamp: new Date().toISOString() },
+      });
+      if (severity.toUpperCase() === 'LOW') {
+        setWarningCount((prev) => prev + 1);
+      }
+      return;
+    }
     setWarningCount((prev) => prev + 1);
     api.logProctoringEvent(
       session.attempt_id,
@@ -309,6 +358,15 @@ export default function TestSessionPage() {
         assessmentTitle="Proctored Placement Assessment"
         onReady={handleSystemCheckReady}
         onCancel={() => navigate('/student/tests')}
+      />
+    );
+  }
+  if (!calibrationDone && systemCheckResult.cameraStatus === 'ACTIVE') {
+    return (
+      <GazeCalibrationModal
+        stream={systemCheckResult.stream}
+        onComplete={handleCalibrationComplete}
+        onSkip={handleCalibrationSkip}
       />
     );
   }
@@ -492,6 +550,9 @@ export default function TestSessionPage() {
             status={proctoringStatus}
             onVideoRef={(el) => {
               videoElementRef.current = el;
+            }}
+            onToggleDebug={(enabled) => {
+              proctoringManagerRef.current?.setDebugMode(enabled);
             }}
           />
           <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
